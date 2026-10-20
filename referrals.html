@@ -245,8 +245,10 @@
         ? "פניות חדשות מהטופס + ארכיון היסטורי (מסומן בתג נפרד) - יש להשלים פרטים לפני אישור."
         : "פניות חדשות שהגיעו מהטופס הציבורי. יש להשלים פרטים לפני אישור.";
       document.querySelectorAll(".who1,.who2").forEach(el=>el.textContent=YL.whoami()||"");
+      // רכז/ת פניות (ללא הרשאת מנהל) רואה רק "תור מיון" ו"מידע לשיחה" - לא את "כל הפניות"
+      $("tabDash").classList.toggle("hidden", !isAdminUser);
       showTab("queue");
-      loadQueue(); loadDash();
+      loadQueue(); if(isAdminUser) loadDash();
     }catch(e){
       console.error("showApp failed:", e);
       $("viewInitLoading").classList.add("hidden");
@@ -257,6 +259,7 @@
     }
   }
   function showTab(name){
+    if(name==="dash" && !isAdminUser) name="queue";
     $("tabQueue").classList.toggle("active",name==="queue");
     $("tabDash").classList.toggle("active",name==="dash");
     $("tabInfo").classList.toggle("active",name==="info");
