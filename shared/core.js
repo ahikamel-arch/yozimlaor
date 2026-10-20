@@ -196,7 +196,7 @@ const YL = (function(){
       {href:"people.html", label:"כל האנשים", show: isAdmin},
       {href:"activities.html", label:"פעילויות", show: has("רכז/ת קבוצות")},
       {href:"content.html", label:"תוכן", show: has("רכז/ת תוכן")},
-      {href:"tasks.html", label:"משימות ולוח שנה", show: roles.length>0},
+      {href:"tasks.html", label:"משימות ולוח שנה", show: isAdmin},
       {href:"community.html", label:"רשת קהילתית", show: true}
     ];
     container.innerHTML = modules
