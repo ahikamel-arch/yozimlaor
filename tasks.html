@@ -191,6 +191,13 @@
       location.href="community.html";
       return;
     }
+    if(!roles.some(r=>r.role==="מנהל/ת מערכת")){
+      // משימות ניהול - למנהל/ת בלבד
+      $("viewLock").classList.add("hidden");
+      $("viewInitLoading").classList.add("hidden");
+      $("viewNoAccess").classList.remove("hidden");
+      return;
+    }
     $("viewLock").classList.add("hidden");
     $("viewInitLoading").classList.add("hidden");
     $("viewNoAccess").classList.add("hidden");
