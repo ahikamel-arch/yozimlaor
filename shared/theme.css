@@ -1,0 +1,92 @@
+/* ═══════════════════════════════════════════════════════════
+   theme.css – the look of yozimlaor.org.il for the staff app.
+   Loaded LAST on every page (after core.css and the page's own <style>), so it only restyles:
+   no layout or behaviour changes. To go back to the old look, remove the <link> to this file.
+   ═══════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;700&family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@700&display=swap');
+
+/* The site's licensed fonts are served from the website (not kept in this public repo).
+   Until the site is live, or if it can't be reached, the free look-alikes below are used. */
+@font-face{font-family:'YL display';src:url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/display.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'YL heading';src:url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/heading.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'YL body';src:url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/body.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'YL body';src:url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/body-bold.woff2') format('woff2');font-weight:700;font-display:swap}
+
+:root{
+  /* the site's palette */
+  --yl-green:#dfffd0; --yl-pink:#ffe7ff; --yl-lavender:#e4e9fb; --yl-lime:#efffb0;
+  --f-display:'YL display','Frank Ruhl Libre',serif;
+  --f-head:'YL heading','Rubik','Arial Hebrew',sans-serif;
+  --f-body:'YL body','Heebo','Arial Hebrew',Arial,sans-serif;
+
+  /* the app's own variables, mapped onto it (pages use these in inline styles too) */
+  --bg:#fbfcfe; --card:#fff; --ink:#000; --ink-soft:#4a4a4a;
+  --line:#2b2b2b; --line-soft:#d6d6d6;
+  --primary:#000; --primary-soft:var(--yl-lavender);
+  --gold:#000; --gold-soft:var(--yl-lime);
+  --err:#b4442c;
+}
+
+body{font-family:var(--f-body);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--f-head);font-weight:700}
+
+/* header: the site's logo, a thin black line, black underline on the active tab */
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .glow{display:none}
+header h1{font-size:0;line-height:0;width:118px;height:50px;background:url('logo.png') no-repeat right center/contain;flex:none}
+.head-top>div:first-child{display:flex;align-items:center;gap:14px}
+.head-top>div:first-child .sub{margin:0;padding-right:14px;border-right:1px solid var(--line-soft)}
+.head-inner{padding-top:14px}
+header h1 span{display:none}
+.sub{font-size:14px;color:var(--ink-soft);margin-top:4px}
+nav{gap:2px}
+nav a,nav button{color:var(--ink);font-family:var(--f-body);font-size:15px;border-bottom:2px solid transparent;padding:10px 14px}
+nav a:hover,nav button:hover{border-bottom-color:var(--line-soft)}
+nav a.active,nav button.active{color:#000;font-weight:700;border-bottom-color:#000}
+
+/* cards and boxes: thin black outline, the site's rounded corners */
+.card,.q-card,.table-scroll{border:1px solid var(--line);border-radius:20px}
+.q-card{border-radius:16px}
+.empty{border:1px dashed var(--line);border-radius:20px}
+.q-name{font-family:var(--f-head);font-weight:700}
+.q-notes{background:var(--yl-lime);border-radius:12px}
+.match-note{background:var(--yl-lime);border-color:#000;color:#000}
+.lock-icon{background:var(--yl-pink)}
+
+/* form fields: like the site's forms */
+input,select,textarea{border:1px solid var(--line);border-radius:10px;background:#fff;color:#000;font-family:var(--f-body)}
+input:focus,select:focus,textarea:focus{border-color:#000;box-shadow:0 0 0 3px var(--yl-lavender)}
+input[type=checkbox],input[type=radio]{accent-color:#000}
+label{font-weight:700}
+label .req{color:#000}
+
+/* buttons: the site's pills */
+.btn{background:var(--yl-green);color:#000;border:1px solid #000;border-radius:999px;font-family:var(--f-body)}
+.btn:hover{background:#c9f7b3}
+.btn-line{background:#fff;color:#000;border:1px solid #000;border-radius:999px}
+.btn-line:hover{background:var(--yl-lavender)}
+.btn-ghost{background:none;color:#000;border:1px solid var(--line-soft);border-radius:999px}
+.btn-ghost:hover{border-color:#000}
+.del{border:1px solid var(--line-soft);border-radius:999px}
+.del:hover{border-color:var(--err)}
+
+/* choice pills (gender, interests…): selected = black, like the site */
+.pill{background:#fff;color:#000;border:1px solid var(--line);border-radius:999px}
+.pill.on{background:#000;border-color:#000;color:#fff}
+.mixed-pill.on{background:var(--yl-lime);border-color:#000;color:#000}
+
+/* tables */
+thead tr{background:var(--yl-lavender)}
+th{color:#000;font-family:var(--f-head)}
+td{border-top:1px solid var(--line-soft)}
+tr.detail-row{background:#fafafa}
+
+/* messages */
+.toast{background:var(--yl-green);border:1px solid #000}
+.toast b,.toast p{color:#000}
+.warnbox{background:var(--yl-pink);border:1px solid #000;color:#000}
+
+/* details toggles and links that used the old green */
+details.act-details summary{color:#000}
+a{color:#000}
