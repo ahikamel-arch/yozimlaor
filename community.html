@@ -1258,7 +1258,7 @@
   <div class="landing-logo">יוצ<em>א</em>ים לאור</div>
   <div class="landing-org">yozimlaor.org.il</div>
   <div class="landing-desc">
-    מרחב קהילתי בטוח לשיתוף וצמיחה —<br>על בסיס 12 הצעדים לריפוי עצמי מפגיעה מינית
+    מרחב קהילתי בטוח לשיתוף וצמיחה —<br>על בסיס 13 הצעדים לריפוי עצמי מפגיעה מינית
   </div>
   <div class="landing-pillars">
     <div class="lp"><div class="lp-icon">👤</div><div class="lp-label">זהות</div></div>
@@ -1431,7 +1431,7 @@
   <!-- STEPS -->
   <div id="tab-steps" class="tab">
     <div class="steps-intro">
-      <h2>12 הצעדים לריפוי עצמי</h2>
+      <h2>13 הצעדים לריפוי עצמי</h2>
       <p>מפת דרכים של יוצאים לאור — נפגעים למען נפגעים.<br>שלושה יסודות: זהות, שייכות ומשמעות.</p>
     </div>
     <div class="three-p">
@@ -2631,7 +2631,7 @@ function showStepCompleteConfirm(stepNum) {
 
 async function confirmStepAdvance() {
   document.getElementById('step-confirm-overlay')?.remove();
-  if (CURRENT_STEP >= 12) { showToast('🌟 סיימת את כל 12 הצעדים! מדהים!'); return; }
+  if (CURRENT_STEP >= 12) { showToast('🌟 סיימת את כל 13 הצעדים! מדהים!'); return; }
   CURRENT_STEP++;
   if (myPersonId) {
     try{ await YL.api("/persons?id=eq."+myPersonId, {method:"PATCH", body: JSON.stringify({current_step: CURRENT_STEP})}); }
