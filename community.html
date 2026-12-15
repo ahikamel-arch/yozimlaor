@@ -790,6 +790,10 @@
   }
 
   /* COMMUNITY members section */
+  .groups-link-card { display:flex; flex-direction:column; gap:12px; background: var(--warm-white); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom: 4px; }
+  .groups-link-btn { align-self:flex-start; text-decoration:none; font-weight:700; font-size:14px; padding:10px 18px; border-radius:999px; background:#dfffd0; color:#000; border:1px solid #000; }
+  .members-empty { grid-column: 1 / -1; text-align:center; color: var(--light); font-size: 13px; padding: 12px 0; }
+  .member-card.is-me { outline: 2px solid var(--sage-dark); }
   .members-grid { padding: 8px 20px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .member-card { background: var(--warm-white); border-radius: 16px; padding: 16px; text-align: center; box-shadow: var(--shadow); border: 1px solid var(--border); }
   .member-card.sponsor { border-color: rgba(200,147,60,0.3); background: linear-gradient(180deg, var(--amber-pale) 0%, var(--warm-white) 45%); }
@@ -1444,65 +1448,17 @@
 
   <!-- COMMUNITY -->
   <div id="tab-community" class="tab">
-    <div class="sh"><h2>הקהילה שלנו</h2><p>248 חברות וחברים צועדים יחד לאור</p></div>
+    <div class="sh"><h2>הקהילה שלנו</h2><p id="community-count">חברות וחברים צועדים יחד לאור</p></div>
 
-    <!-- BULLETIN BOARD -->
+    <!-- GROUPS: the live board is on the website (it's fed from the app's activities) -->
     <div class="bulletin-section">
-      <div class="bulletin-title">📋 לוח מודעות — קבוצות פרונטליות</div>
-      <div class="bulletin-sub">מפגשים חיים ברחבי הארץ — קבוצות תמיכה פנים אל פנים</div>
-
-      <div class="group-card">
-        <div class="group-icon women">👩</div>
-        <div class="group-body">
-          <div class="group-name">קבוצת נשים — ירושלים</div>
-          <div class="group-meta">
-            <span class="group-tag">📅 ימי שלישי בערב</span>
-            <span class="group-tag">📍 ירושלים</span>
-            <span class="group-tag">👩 נשים בלבד</span>
-          </div>
-          <div class="group-contact" onclick="contactGroup('ירושלים')">✉️ פנייה להצטרפות</div>
+      <div class="groups-link-card">
+        <div>
+          <div class="bulletin-title">📋 קבוצות ומפגשים פתוחים</div>
+          <div class="bulletin-sub" style="margin:0">קבוצות תמיכה פנים אל פנים ומפגשי קהילה ברחבי הארץ, מתעדכנים באתר.</div>
         </div>
+        <a class="groups-link-btn" href="https://www.yozimlaor.org.il/events/" target="_blank" rel="noopener">ללוח המודעות באתר ←</a>
       </div>
-
-      <div class="group-card">
-        <div class="group-icon women">👩</div>
-        <div class="group-body">
-          <div class="group-name">קבוצת נשים — מועצה אזורית שפיר</div>
-          <div class="group-meta">
-            <span class="group-tag">📅 ימי שני בערב</span>
-            <span class="group-tag">📍 מ.א. שפיר</span>
-            <span class="group-tag">👩 נשים בלבד</span>
-          </div>
-          <div class="group-contact" onclick="contactGroup('שפיר')">✉️ פנייה להצטרפות</div>
-        </div>
-      </div>
-
-      <div class="group-card">
-        <div class="group-icon mixed">🤝</div>
-        <div class="group-body">
-          <div class="group-name">קבוצה מעורבת — רמת גן / בני ברק</div>
-          <div class="group-meta">
-            <span class="group-tag">📅 ימי ראשון בערב</span>
-            <span class="group-tag">📍 רמת גן–בני ברק</span>
-            <span class="group-tag">🤝 גברים ונשים</span>
-          </div>
-          <div class="group-contact" onclick="contactGroup('רמת גן')">✉️ פנייה להצטרפות</div>
-        </div>
-      </div>
-
-      <div class="group-card">
-        <div class="group-icon men">👨</div>
-        <div class="group-body">
-          <div class="group-name">קבוצת גברים — מערב בנימין</div>
-          <div class="group-meta">
-            <span class="group-tag">📅 ימי רביעי בערב</span>
-            <span class="group-tag">📍 מערב בנימין</span>
-            <span class="group-tag">👨 גברים בלבד</span>
-          </div>
-          <div class="group-contact" onclick="contactGroup('בנימין')">✉️ פנייה להצטרפות</div>
-        </div>
-      </div>
-
       <div class="bulletin-divider"></div>
 
       <!-- REQUEST A GROUP -->
@@ -1516,7 +1472,7 @@
           <div class="request-row">
             <input class="request-input" id="request-type" type="text" placeholder="סוג קבוצה מועדף (נשים / גברים / מעורב)..." maxlength="60">
           </div>
-          <div class="request-note">הבקשה תועבר לצוות יוצאים לאור. לא מזוהה — אנונימי לחלוטין.</div>
+          <div class="request-note">הבקשה תגיע לצוות יוצאים לאור יחד עם פרטי הקשר שלך, כדי שנוכל לחזור אלייך. היא לא מופיעה לחברי הקהילה.</div>
         </div>
         <div class="request-thanks" id="request-thanks">✅ תודה! הבקשה נשלחה לצוות. נעדכן כשתיפתח קבוצה באזורך 🌿</div>
       </div>
@@ -1524,48 +1480,8 @@
 
     <!-- MEMBERS -->
     <div class="sh" style="padding-top:4px"><h2>חברי הקהילה</h2></div>
-    <div class="members-grid">
-      <div class="member-card" onclick="openMemberProfile(0)">
-        <div class="mem-av-wrap"><div class="mem-av" style="background:linear-gradient(135deg,#B8664A,#8A3F2C);">ר</div></div>
-        <div class="mem-name">רחל</div><div class="mem-pill">צעד 5</div>
-        <div class="mem-quote">"אין לנו יותר סודות"</div>
-        <button class="btn-hug" onclick="event.stopPropagation();toggleHug(this)">🤗 חיבוק</button>
-      </div>
-      <div class="member-card" onclick="openMemberProfile(1)">
-        <div class="mem-av-wrap"><div class="mem-av" style="background:linear-gradient(135deg,#C8933C,#9A6A20);">ד</div></div>
-        <div class="mem-name">דניאל</div><div class="mem-pill">צעד 9</div>
-        <div class="mem-quote">"משחרר מה שלא בשליטתי"</div>
-        <button class="btn-hug" onclick="event.stopPropagation();toggleHug(this)">🤗 חיבוק</button>
-      </div>
-      <div class="member-card sponsor" onclick="openMemberProfile(2)">
-        <div class="mem-av-wrap ring"><div class="mem-av" style="background:linear-gradient(135deg,#8BA888,#3A6038);">נ</div></div>
-        <div class="mem-name">נועה</div><div class="mem-pill">צעד 12</div>
-        <div class="mem-sponsor-tag">⭐ ספונסר</div>
-        <div class="mem-quote">"בוחרת לעזור לאחרים"</div>
-        <button class="btn-hug" onclick="event.stopPropagation();toggleHug(this)">🤗 חיבוק</button>
-      </div>
-      <div class="member-card" onclick="openMemberProfile(3)">
-        <div class="mem-av-wrap"><div class="mem-av" style="background:linear-gradient(135deg,#7A9FBF,#3A6080);">ש</div></div>
-        <div class="mem-name">שירה</div><div class="mem-pill">צעד 1</div>
-        <div class="mem-quote">"מכירה שנפגעתי"</div>
-        <button class="btn-hug" onclick="event.stopPropagation();toggleHug(this)">🤗 חיבוק</button>
-      </div>
-      <div class="member-card" onclick="openMemberProfile(4)">
-        <div class="mem-av-wrap"><div class="mem-av" style="background:linear-gradient(135deg,#BF7BAA,#8F3A6A);">ל</div></div>
-        <div class="mem-name">ליאת</div><div class="mem-pill">צעד 6</div>
-        <div class="mem-quote">"במרחב מיטיב ורוך"</div>
-        <button class="btn-hug" onclick="event.stopPropagation();toggleHug(this)">🤗 חיבוק</button>
-      </div>
-      <div class="member-card sponsor" onclick="openMemberProfile(5)">
-        <div class="mem-av-wrap ring"><div class="mem-av" style="background:linear-gradient(135deg,#9FA870,#6E7A30);">א</div></div>
-        <div class="mem-name">אורי</div><div class="mem-pill">צעד 12</div>
-        <div class="mem-sponsor-tag">⭐ ספונסר</div>
-        <div class="mem-quote">"מביע רצונות ואמת"</div>
-        <button class="btn-hug" onclick="event.stopPropagation();toggleHug(this)">🤗 חיבוק</button>
-      </div>
+    <div class="members-grid" id="members-grid"><p class="members-empty">טוען…</p></div>
     </div>
-    </div>
-
   <!-- MEMBER PROFILE POPUP -->
   <div class="member-profile-overlay" id="member-profile-overlay" onclick="closeMemberProfile(event)">
     <div class="member-profile-sheet" id="member-profile-sheet">
@@ -2107,12 +2023,46 @@ function timeAgo(iso){
   return 'לפני '+Math.floor(hr/24)+' ימים';
 }
 
+// ============ COMMUNITY DIRECTORY ============
+// Names and steps of community members, from the function community_directory()
+// (only display name, avatar and step: no phone, email or real name).
+let DIRECTORY = {};
+async function loadDirectory(){
+  try{
+    const rows = await YL.api("/rpc/community_directory",{method:"POST",body:"{}"});
+    DIRECTORY = {};
+    (rows||[]).forEach(r=>{ DIRECTORY[r.id]=r; });
+  }catch(e){ console.error('loadDirectory failed', e); }
+  renderMembers();
+}
+function authorName(personId, fallback){
+  return (DIRECTORY[personId] && DIRECTORY[personId].display_name) || fallback || 'חבר/ה בקהילה';
+}
+function renderMembers(){
+  const grid = document.getElementById('members-grid');
+  const active = Object.values(DIRECTORY).filter(m=>m.active);
+  const countEl = document.getElementById('community-count');
+  if(countEl) countEl.textContent = active.length ? active.length+' חברות וחברים צועדים יחד לאור' : 'חברות וחברים צועדים יחד לאור';
+  if(!grid) return;
+  if(!active.length){ grid.innerHTML='<p class="members-empty">עוד אין כאן חברים נוספים.</p>'; return; }
+  active.sort((a,b)=>(a.display_name||'').localeCompare(b.display_name||'','he'));
+  grid.innerHTML = active.map(m=>{
+    const nm = YL.esc(m.display_name||'');
+    return '<div class="member-card'+(m.id===myPersonId?' is-me':'')+'">'+
+      '<div class="mem-av-wrap"><div class="mem-av">'+YL.esc((m.display_name||'?').charAt(0))+'</div></div>'+
+      '<div class="mem-name">'+nm+(m.id===myPersonId?' (את/ה)':'')+'</div>'+
+      (m.current_step!=null?'<div class="mem-pill">צעד '+(+m.current_step)+'</div>':'')+
+    '</div>';
+  }).join('');
+}
+
 async function loadFeed(){
   const container = document.getElementById('feed-posts');
   const empty = document.getElementById('empty-state');
   container.querySelectorAll('.post').forEach(p=>p.remove());
   try{
-    const posts = await YL.api("/community_posts?select=*,persons(display_name)&order=created_at.desc&limit=50");
+    await loadDirectory();
+    const posts = await YL.api("/community_posts?select=*&order=created_at.desc&limit=50");
     if(!posts.length){ empty.classList.add('visible'); return; }
     empty.classList.remove('visible');
     posts.forEach(p=>container.insertBefore(renderPostEl(p), empty));
@@ -2121,8 +2071,7 @@ async function loadFeed(){
 }
 
 function renderPostEl(p){
-  const author = p.persons || {};
-  const name = author.display_name || 'חבר/ה בקהילה';
+  const name = YL.esc(authorName(p.person_id, p.person_id===myPersonId ? userProfile.firstName : ''));
   const initial = name.charAt(0) || '?';
   const isSelf = p.person_id === myPersonId;
   const cfg = p.visibility==='private' ? {cls:'private',badge:'🔒 פרטי'} : {cls:'community',badge:'👥 קהילה'};
@@ -2195,10 +2144,10 @@ async function loadComments(postId, postEl){
   const list = postEl.querySelector('[data-comments-list]');
   list.innerHTML = '<div class="no-comments">טוען…</div>';
   try{
-    const comments = await YL.api("/community_comments?post_id=eq."+postId+"&select=*,persons(display_name)&order=created_at.asc");
+    const comments = await YL.api("/community_comments?post_id=eq."+postId+"&select=*&order=created_at.asc");
     if(!comments.length){ list.innerHTML='<div class="no-comments">אין תגובות עדיין — היה/י הראשון/ה 🌿</div>'; return; }
     list.innerHTML = comments.map(c=>{
-      const nm = (c.persons&&c.persons.display_name)||'חבר/ה';
+      const nm = YL.esc(authorName(c.person_id, 'חבר/ה'));
       const canDel = c.person_id===myPersonId;
       return '<div class="comment"><div class="comment-av" style="background:linear-gradient(135deg,#8BA888,#4E7A4B);">'+nm.charAt(0)+'</div>'+
         '<div class="comment-bubble"><div class="comment-meta"><span class="comment-name">'+nm+'</span><span class="comment-time">'+timeAgo(c.created_at)+'</span></div>'+
@@ -2649,15 +2598,28 @@ async function confirmStepAdvance() {
 }
 
 // ============ BULLETIN BOARD ============
-function contactGroup(location) {
-  showToast(`📩 בקשת ההצטרפות לקבוצה ב${location} נשלחה לצוות. ניצור איתך קשר בהקדם 🌿`);
-}
 
-function submitGroupRequest() {
+async function submitGroupRequest() {
   const loc = document.getElementById('request-location').value.trim();
+  const kind = document.getElementById('request-type').value.trim();
   if (!loc) { document.getElementById('request-location').focus(); return; }
-  document.getElementById('request-form').style.display = 'none';
-  document.getElementById('request-thanks').style.display = 'block';
+  const btn = document.querySelector('.request-send'); btn.disabled = true;
+  const me = myPersonRow || {};
+  try{
+    // into the same queue as sign-ups (volunteers get the usual email alert)
+    await YL.api("/intake_submissions",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({
+      first_name: me.first_name || me.display_name || '', last_name: me.last_name || '',
+      phone: me.phone || null, email: me.email || null,
+      regions: [loc], interests: ['קבוצה'],
+      notes: 'בקשה מאזור הקהילה לפתוח קבוצה: '+loc+(kind?' · סוג: '+kind:'')+(me.display_name?' · שם בקהילה: '+me.display_name:''),
+      consent_given: true
+    })});
+    document.getElementById('request-form').style.display = 'none';
+    document.getElementById('request-thanks').style.display = 'block';
+  }catch(e){
+    btn.disabled = false;
+    alert('השליחה לא הצליחה. אפשר לנסות שוב, או לפנות אלינו בטלפון 0529-533-422.');
+  }
 }
 
 function showToast(msg) {
@@ -3319,6 +3281,7 @@ function switchTab(tab) {
   document.querySelectorAll('.nav-btn').forEach(n => n.classList.remove('active'));
   document.getElementById('tab-' + tab).classList.add('active');
   document.getElementById('nav-' + tab).classList.add('active');
+  window.scrollTo(0, 0); // a new tab starts at its top, not where the previous one was scrolled to
   if (tab === 'journal') loadJournal();
 }
 
