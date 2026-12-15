@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>יוצאים לאור – פניות מהאתר</title>
+<link rel="stylesheet" href="shared/core.css">
+<style>
+  .inq-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+  .inq-card.is-new{border-inline-start:5px solid #000}
+  .inq-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .inq-name{font-weight:700;font-size:16px}
+  .inq-meta{font-size:13px;color:var(--ink-soft)}
+  .inq-contact{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:6px 0}
+  .inq-contact a{color:inherit}
+  .inq-msg{white-space:pre-wrap;font-size:14px;line-height:1.6;background:#fafafa;border-radius:10px;padding:10px 12px;margin:8px 0}
+  .inq-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+  .inq-actions select{width:auto}
+  .topic-badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:#e4e9fb;border:1px solid #000}
+  .st-badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
+  .st-חדשה{background:#ffe7ff}.st-בטיפול{background:#efffb0}.st-טופלה{background:#eee;color:#555}
+</style>
+<link rel="stylesheet" href="shared/theme.css">
+</head>
+<body>
+
+<header>
+  <div class="glow"></div>
+  <div class="head-inner">
+    <div class="head-top">
+      <div>
+        <h1>יוצאים <span>לאור</span></h1>
+        <p class="sub">פניות מהאתר</p>
+      </div>
+    </div>
+    <nav id="moduleNav" class="hidden"></nav>
+  </div>
+</header>
+
+<main>
+
+  <section id="viewInitLoading">
+    <div class="card tiny" style="text-align:center">
+      <p class="loading">טוען…</p>
+    </div>
+  </section>
+
+  <section id="viewLock" class="hidden">
+    <div class="card tiny">
+      <div class="lock-icon">🔒</div>
+      <h2 style="font-size:20px;margin-bottom:4px">כניסת צוות</h2>
+      <p style="font-size:14px;color:var(--ink-soft);margin-bottom:20px">אזור זה מיועד לצוות ולמתנדבי העמותה.</p>
+      <div class="field" style="text-align:right">
+        <label>מייל</label>
+        <input id="loginEmail" inputmode="email" dir="ltr" placeholder="you@example.com">
+      </div>
+      <div class="field" style="text-align:right">
+        <label>סיסמה</label>
+        <input type="password" id="loginPass">
+      </div>
+      <p class="errmsg" id="loginErr" style="display:none;margin-bottom:8px">ההתחברות נכשלה - בדקו מייל וסיסמה.</p>
+      <button class="btn" id="loginBtn">כניסה</button>
+      <button type="button" id="forgotPassBtn" style="width:100%;background:none;border:none;color:var(--primary);font-size:13px;margin-top:12px;cursor:pointer;text-decoration:underline">שכחתי סיסמה</button>
+    </div>
+  </section>
+
+  <section id="viewNoAccess" class="hidden">
+    <div class="card tiny">
+      <div class="lock-icon">🚫</div>
+      <h2 style="font-size:20px;margin-bottom:4px">אין לך הרשאה למערכת</h2>
+      <p style="font-size:14px;color:var(--ink-soft);margin-bottom:20px">המשתמש שלך מחובר, אבל לא משויך לאף תפקיד עדיין. פנה/י למנהל/ת המערכת.</p>
+      <button class="btn-ghost" id="logoutBtn0">התנתקות</button>
+    </div>
+  </section>
+
+  <section id="viewList" class="hidden">
+    <div class="dash-head">
+      <div>
+        <h2 style="font-size:20px">פניות מהאתר</h2>
+        <p style="font-size:14px;color:var(--ink-soft)">צור קשר, הזמנת הרצאה, פודקאסט ועוד. הרשמות לקהילה מגיעות למסך ״פניות״. <span id="counter"></span></p>
+      </div>
+      <div class="dash-actions">
+        <button class="btn-ghost" id="refreshBtn">↻ רענון</button>
+        <button class="btn-ghost" id="logoutBtn1">התנתקות (<span class="who1"></span>)</button>
+      </div>
+    </div>
+    <div class="filters">
+      <input id="fSearch" placeholder="חיפוש שם, טלפון או תוכן…">
+      <select id="fStatus"><option value="open">פתוחות (חדשות ובטיפול)</option><option value="">כל הסטטוסים</option><option>חדשה</option><option>בטיפול</option><option>טופלה</option></select>
+      <select id="fTopic"><option value="">כל הנושאים</option></select>
+    </div>
+    <div id="listArea"><p class="loading">טוען…</p></div>
+  </section>
+</main>
+<script src="shared/core.js"></script>
+<script>
+(function(){
+  "use strict";
+  const {$, esc, fmtDate, api} = YL;
+  let myName = "", ROWS = [];
+  const STATUSES = ["חדשה","בטיפול","טופלה"];
+  ["logoutBtn0","logoutBtn1"].forEach(id=>$(id).onclick=()=>{YL.logout();location.reload()});
+
+  async function showApp(){
+    const user = await YL.getUser();
+    if(!user){ $("viewInitLoading").classList.add("hidden"); $("viewLock").classList.remove("hidden"); return; }
+    myName = YL.whoami()||"";
+    let roles=[];
+    try{ roles = await api("/staff_roles?auth_user_id=eq."+user.id+"&select=role"); }catch(e){ roles=[]; }
+    YL.renderModuleNav($("moduleNav"), "site-inquiries.html", roles.map(r=>r.role));
+    if(!roles.length){ location.href="community.html"; return; }
+    $("viewLock").classList.add("hidden");
+    $("viewInitLoading").classList.add("hidden");
+    $("viewList").classList.remove("hidden");
+    document.querySelectorAll(".who1").forEach(el=>el.textContent=myName);
+    load();
+  }
+
+  async function load(){
+    $("listArea").innerHTML='<p class="loading">טוען…</p>';
+    try{
+      ROWS = await api("/site_inquiries?select=*&order=created_at.desc&limit=500");
+    }catch(e){
+      $("listArea").innerHTML='<div class="empty">הטעינה נכשלה: '+esc((e.message||"").slice(0,150))+'</div>'; return;
+    }
+    const topics=[...new Set(ROWS.map(r=>r.topic||"צור קשר"))].sort();
+    const cur=$("fTopic").value;
+    $("fTopic").innerHTML='<option value="">כל הנושאים</option>'+topics.map(t=>'<option'+(t===cur?' selected':'')+'>'+esc(t)+'</option>').join("");
+    render();
+  }
+
+  function render(){
+    const q=$("fSearch").value.trim().toLowerCase(), st=$("fStatus").value, tp=$("fTopic").value;
+    const list=ROWS.filter(r=>{
+      if(st==="open" && r.status==="טופלה") return false;
+      if(st && st!=="open" && r.status!==st) return false;
+      if(tp && (r.topic||"צור קשר")!==tp) return false;
+      if(q && ![r.name,r.phone,r.email,r.message,r.topic,r.staff_notes].join(" ").toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const nNew=ROWS.filter(r=>r.status==="חדשה").length;
+    $("counter").textContent = nNew ? "· "+nNew+" חדשות" : "";
+    if(!list.length){ $("listArea").innerHTML='<div class="empty">אין פניות להצגה.</div>'; return; }
+    $("listArea").innerHTML=list.map(r=>{
+      const tel=(r.phone||"").replace(/[^0-9+]/g,"");
+      return '<div class="inq-card'+(r.status==="חדשה"?' is-new':'')+'" data-id="'+esc(r.id)+'">'+
+        '<div class="inq-top"><div><span class="topic-badge">'+esc(r.topic||"צור קשר")+'</span> <span class="st-badge st-'+esc(r.status)+'">'+esc(r.status)+'</span></div>'+
+        '<span class="inq-meta">'+esc(fmtDate(r.created_at))+' '+esc(new Date(r.created_at).toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"}))+'</span></div>'+
+        '<div class="inq-name">'+esc(r.name||"(בלי שם)")+(r.who?' <span class="inq-meta">· '+esc(r.who)+'</span>':'')+'</div>'+
+        '<div class="inq-contact">'+
+          (r.phone?'<a href="tel:'+esc(tel)+'">📞 '+esc(r.phone)+'</a>':'')+
+          (tel?'<a href="https://wa.me/972'+esc(tel.replace(/^0/,"").replace(/^\+?972/,""))+'" target="_blank" rel="noopener">💬 וואטסאפ</a>':'')+
+          (r.email?'<a href="mailto:'+esc(r.email)+'" dir="ltr">✉️ '+esc(r.email)+'</a>':'')+
+        '</div>'+
+        (r.message?'<div class="inq-msg">'+esc(r.message)+'</div>':'')+
+        '<div class="inq-actions">'+
+          '<select data-act="status">'+STATUSES.map(s=>'<option'+(s===r.status?' selected':'')+'>'+s+'</option>').join("")+'</select>'+
+          (r.handled_by?'<span class="inq-meta">מטפל/ת: '+esc(r.handled_by)+'</span>':'')+
+          '<button class="btn-ghost" data-act="notes">📝 הערות'+(r.staff_notes?' (יש)':'')+'</button>'+
+          '<button class="del" data-act="del" title="מחיקה">🗑</button>'+
+        '</div>'+
+        '<div class="field hidden" data-notes style="margin-top:8px"><textarea rows="2" placeholder="הערות פנימיות לצוות">'+esc(r.staff_notes||"")+'</textarea>'+
+          '<button class="btn-line" data-act="saveNotes" style="width:auto;padding:6px 16px;margin-top:6px">שמירת הערות</button></div>'+
+      '</div>';
+    }).join("");
+  }
+
+  async function patch(id, body){
+    await api("/site_inquiries?id=eq."+id,{method:"PATCH",body:JSON.stringify(Object.assign({updated_at:new Date().toISOString()},body))});
+    const r=ROWS.find(x=>x.id===id); if(r) Object.assign(r,body);
+  }
+
+  $("listArea").addEventListener("change", async e=>{
+    const sel=e.target.closest('[data-act="status"]'); if(!sel) return;
+    const id=sel.closest(".inq-card").dataset.id;
+    const r=ROWS.find(x=>x.id===id);
+    try{
+      await patch(id,{status:sel.value, handled_by: sel.value==="חדשה" ? null : (r.handled_by || myName || null)});
+      render();
+    }catch(err){ alert("השמירה נכשלה: "+(err.message||"").slice(0,150)); }
+  });
+  $("listArea").addEventListener("click", async e=>{
+    const b=e.target.closest("[data-act]"); if(!b || b.tagName==="SELECT") return;
+    const card=b.closest(".inq-card"), id=card.dataset.id;
+    if(b.dataset.act==="notes"){ card.querySelector("[data-notes]").classList.toggle("hidden"); }
+    if(b.dataset.act==="saveNotes"){
+      b.disabled=true;
+      try{ await patch(id,{staff_notes: card.querySelector("textarea").value.trim()||null}); render(); }
+      catch(err){ alert("השמירה נכשלה: "+(err.message||"").slice(0,150)); b.disabled=false; }
+    }
+    if(b.dataset.act==="del"){
+      if(!confirm("למחוק את הפנייה? אי אפשר לשחזר.")) return;
+      try{ await api("/site_inquiries?id=eq."+id,{method:"DELETE"}); ROWS=ROWS.filter(x=>x.id!==id); render(); }
+      catch(err){ alert("המחיקה נכשלה: "+(err.message||"").slice(0,150)); }
+    }
+  });
+  ["fSearch","fStatus","fTopic"].forEach(id=>$(id).addEventListener("input",render));
+  $("refreshBtn").onclick=load;
+
+  $("loginBtn").onclick=async function(){
+    $("loginErr").style.display="none";
+    this.disabled=true;
+    try{ await YL.login($("loginEmail").value.trim(), $("loginPass").value); await showApp(); }
+    catch(e){ $("loginErr").style.display="block"; }
+    this.disabled=false;
+  };
+
+
+  $("forgotPassBtn").onclick=async function(){
+    const email=$("loginEmail").value.trim();
+    if(!email){ alert('נא למלא קודם את כתובת המייל בשדה למעלה, ואז ללחוץ שוב על "שכחתי סיסמה"'); return; }
+    try{
+      const redirectTo = encodeURIComponent(location.origin + location.pathname.replace(/[^/]*$/, '') + 'referrals.html');
+      const res=await fetch(YL.SUPABASE_URL+"/auth/v1/recover?redirect_to="+redirectTo,{
+        method:"POST",
+        headers:{apikey:YL.SUPABASE_KEY,"Content-Type":"application/json"},
+        body:JSON.stringify({email:email})
+      });
+      if(!res.ok) throw new Error();
+      alert('אם הכתובת הזו רשומה במערכת, נשלח אליה מייל עם קישור לקביעת סיסמה חדשה. יש לבדוק גם בספאם.');
+    }catch(e){
+      alert('השליחה נכשלה, נסה/י שוב בעוד רגע.');
+    }
+  };
+
+  (async function init(){
+    if(YL.isLoggedIn()){
+      const ok=await YL.refreshSession();
+      if(ok){ await showApp(); return; }
+    }
+    $("viewInitLoading").classList.add("hidden");
+    $("viewLock").classList.remove("hidden");
+  })();
+})();
+</script>
+</body>
+</html>
