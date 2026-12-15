@@ -21,6 +21,10 @@
   details.act-details summary::-webkit-details-marker{display:none}
   details.act-details summary::before{content:"▸ "}
   details.act-details[open] summary::before{content:"▾ "}
+  .site-box{border:1px solid #d9e2f5;border-radius:10px;padding:10px 12px;margin:10px 0;background:#f7f9fe}
+  .site-box legend{font-weight:700;font-size:13px;padding:0 6px}
+  .site-box .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0;cursor:pointer}
+  .site-box .chk input{width:auto}
 </style>
 </head>
 <body>
@@ -94,7 +98,7 @@
           <label>סוג <span class="req">*</span></label>
           <select id="naType">
             <option>קבוצת תמיכה</option><option>סופרוויז'ן</option><option>הכשרה</option>
-            <option>קורס מרצים</option><option>הרצאה</option><option>כנס</option><option>יום גיבוש</option>
+            <option>קורס מרצים</option><option>הרצאה</option><option>כנס</option><option>יום גיבוש</option><option>מפגש קהילה</option>
           </select>
         </div>
         <div class="field">
@@ -171,7 +175,8 @@
 (function(){
   "use strict";
   const {$, esc, fmtDate, api} = YL;
-  const TYPES=["קבוצת תמיכה","סופרוויז'ן","הכשרה","קורס מרצים","הרצאה","כנס","יום גיבוש"];
+  const TYPES=["קבוצת תמיכה","סופרוויז'ן","הכשרה","קורס מרצים","הרצאה","כנס","יום גיבוש","מפגש קהילה"];
+  const SITE_TYPES=["קבוצת תמיכה","מפגש קהילה","יום גיבוש"]; // סוגים שאפשר להציג בלוח באתר
 
   function showApp_init(){
     if(!$("fType").dataset.filled){ TYPES.forEach(t=>$("fType").insertAdjacentHTML("beforeend",'<option>'+esc(t)+'</option>')); $("fType").dataset.filled=1; }
@@ -320,7 +325,7 @@
         return '<div class="q-card">'+
           '<div class="row2">'+
             '<div class="field"><label>סוג</label><select data-ea="type">'+
-              ["קבוצת תמיכה","סופרוויז'ן","הכשרה","קורס מרצים","הרצאה","כנס","יום גיבוש"].map(t=>'<option'+(a.type===t?' selected':'')+'>'+t+'</option>').join('')+
+              TYPES.map(t=>'<option'+(a.type===t?' selected':'')+'>'+t+'</option>').join('')+
             '</select></div>'+
             '<div class="field"><label>כותרת</label><input data-ea="title" value="'+esc(a.title||"")+'"></div>'+
           '</div>'+
@@ -351,6 +356,18 @@
             '</select></div>'+
           '</div>'+
           '<div class="field"><label>הערות</label><textarea rows="2" data-ea="notes">'+esc(a.notes||"")+'</textarea></div>'+
+          '<fieldset class="site-box">'+
+            '<legend>🌐 באתר (yozimlaor.org.il)</legend>'+
+            (SITE_TYPES.indexOf(a.type)<0 ? '<p class="q-meta">אפשר להציג באתר קבוצות תמיכה, מפגשי קהילה וימי גיבוש.</p>' :
+            '<label class="chk"><input type="checkbox" data-ea="show_on_site"'+(a.show_on_site?' checked':'')+'> להציג בלוח המודעות באתר</label>'+
+            '<div class="row2">'+
+              '<div class="field"><label>כותרת באתר</label><input data-ea="site_title" value="'+esc(a.site_title||"")+'" placeholder="'+(a.type==="קבוצת תמיכה"?'אם ריק: לפי ההרכב והעיר, למשל ״קבוצת נשים בירושלים״':'אם ריק: הכותרת של הפעילות')+'"></div>'+
+              '<div class="field"><label>'+(a.type==="קבוצת תמיכה"?'תאריך פתיחה (אם ידוע)':'תאריך')+'</label><input type="date" data-ea="start_date" value="'+esc(a.start_date||"")+'"></div>'+
+            '</div>'+
+            '<div class="field"><label>כמה מילים לאתר (לא חובה)</label><textarea rows="2" data-ea="site_text" placeholder="בלי שמות של משתתפים או מנחים">'+esc(a.site_text||"")+'</textarea></div>'+
+            '<label class="chk"><input type="checkbox" data-ea="site_full"'+(a.site_full?' checked':'')+'> הקבוצה מלאה (יופיע ״מלא״ ולא תהיה הרשמה)</label>'+
+            '<p class="q-meta">באתר מופיעים רק הכותרת, העיר, היום, השעה והתאריך. שמות המנחים והמשתתפים לא עוברים לאתר. ״הסתיימה״ מעביר את הפתק ל״קבוצות ואירועים שהיו״. העדכון באתר לוקח עד שעה.</p>')+
+          '</fieldset>'+
           '<div style="display:flex;gap:8px">'+
             '<button type="button" class="btn" data-save-activity="'+a.id+'" style="width:auto;padding:10px 20px">💾 שמירה</button>'+
             '<button type="button" class="btn-ghost" data-cancel-activity>ביטול</button>'+
@@ -362,6 +379,7 @@
         '<div class="q-top"><div>'+
           '<span class="type-badge">'+esc(a.type)+'</span> '+
           '<p class="q-name" style="display:inline">'+esc(a.title)+'</p>'+
+          (a.show_on_site?' <span class="badge" style="background:#E8EEFB;color:#2E4A8A" title="מופיע בלוח המודעות באתר">🌐 באתר</span>':'')+
           (a.audience?'<p class="q-meta">'+esc(a.audience)+'</p>':'')+
           '<p class="q-meta">'+[a.city, a.group_gender, (a.day_of_week?'יום '+a.day_of_week:''), a.time_of_day, a.frequency].filter(Boolean).join(' · ')+'</p>'+
         '</div><span class="badge" style="background:'+statusBadge+'">'+esc(a.status)+'</span></div>'+
@@ -390,9 +408,15 @@
         const aid=btn.dataset.saveActivity;
         const wrap=btn.closest(".q-card");
         const val=(name)=>wrap.querySelector('[data-ea="'+name+'"]').value.trim();
+        const has=(name)=>!!wrap.querySelector('[data-ea="'+name+'"]');
+        const site=has("show_on_site") ? {
+          show_on_site: wrap.querySelector('[data-ea="show_on_site"]').checked,
+          site_full: wrap.querySelector('[data-ea="site_full"]').checked,
+          site_title: val("site_title")||null, site_text: val("site_text")||null, start_date: val("start_date")||null
+        } : {};
         btn.disabled=true; btn.textContent="שומר…";
         try{
-          await api("/activities?id=eq."+aid,{method:"PATCH",body:JSON.stringify({
+          await api("/activities?id=eq."+aid,{method:"PATCH",body:JSON.stringify(Object.assign({
             type: val("type"), title: val("title")||"ללא כותרת",
             city: val("city")||null, group_gender: val("group_gender")||null,
             day_of_week: val("day_of_week")||null, time_of_day: val("time_of_day")||null,
@@ -400,7 +424,7 @@
             planned_session_count: val("planned_session_count")?parseInt(val("planned_session_count"),10):null,
             audience: val("audience")||null, status: val("status"),
             notes: val("notes")||null
-          })});
+          }, site))});
           editingActivityId=null;
           loadActivities();
         }catch(e){ alert("השמירה נכשלה: "+e.message.slice(0,200)); btn.disabled=false; btn.textContent="💾 שמירה"; }
