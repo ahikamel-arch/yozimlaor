@@ -1,0 +1,72 @@
+/* ═══════════════════════════════════════════════════════════
+   community-theme.css – the look of yozimlaor.org.il for the community area (community.html).
+   Loaded LAST, so it only restyles: no layout or behaviour changes.
+   To go back to the old look, remove the <link> to this file in community.html.
+   ═══════════════════════════════════════════════════════════ */
+
+/* The site's licensed fonts come from the website (not kept in this public repo); free look-alikes until then. */
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;700&family=Rubik:wght@500;700&display=swap');
+@font-face{font-family:'YL heading';src:url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/heading.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'YL body';src:url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/body.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'YL body';src:url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/body-bold.woff2') format('woff2');font-weight:700;font-display:swap}
+
+:root{
+  --yl-green:#dfffd0; --yl-pink:#ffe7ff; --yl-lavender:#e4e9fb; --yl-lime:#efffb0;
+  --f-head:'YL heading','Rubik','Arial Hebrew',sans-serif;
+  --f-body:'YL body','Heebo','Arial Hebrew',Arial,sans-serif;
+
+  /* the page's own colours, mapped onto the site's */
+  --cream:#fbfcfe; --warm-white:#fff;
+  --sage:#000; --sage-light:#9a9a9a; --sage-dark:#000;
+  --amber:#000; --amber-light:var(--yl-pink); --amber-pale:var(--yl-lime);
+  --dark:#000; --mid:#4a4a4a; --light:#8a8a8a;
+  --border:#d6d6d6;
+  --shadow:none; --shadow-md:0 6px 24px rgba(0,0,0,.08);
+}
+
+/* fonts: the site's body font everywhere, its heading font for titles and numbers */
+body,body *{font-family:var(--f-body)!important}
+.top-logo,.sh h2,.steps-intro h2,.sn,.modal-num,.modal-title,.bulletin-title,.journal-header h2,.sponsor-title,.pname,
+.stat-hero-num,.stat-n,.jcard h3,.setup-hero h2,.profile-info-card h3,.story-edit-sheet h3,.admin-sheet h3,.step-orb,h2,h3{
+  font-family:var(--f-head)!important;font-weight:700!important;font-style:normal!important;letter-spacing:0!important}
+.step-teaser{font-style:normal}
+body{background:var(--cream);color:#000}
+@media (min-width:640px){body{background:var(--yl-lavender)}}
+
+/* landing + first-time setup: light, with the site's soft colour blobs and logo */
+#screen-landing,.setup-hero{background:#fbfcfe!important;color:#000}
+#screen-landing::before{background:radial-gradient(circle,var(--yl-pink) 0%,transparent 65%)!important;opacity:.9}
+#screen-landing::after{background:radial-gradient(circle,var(--yl-green) 0%,transparent 65%)!important;opacity:.9}
+.landing-logo,.setup-hero-logo{font-size:0!important;line-height:0;letter-spacing:0;width:220px;height:94px;margin:8px auto 6px;
+  background:url('logo.png') no-repeat center/contain}
+.setup-hero-logo{width:150px;height:64px}
+.landing-logo em,.setup-hero-logo em{display:none}
+.landing-eyebrow,.landing-org,.landing-desc,.landing-safety,.lp-label,.setup-hero h2,.setup-hero p{color:#000!important}
+.landing-org,.landing-safety{opacity:.65}
+.lp{background:#fff!important;border:1px solid #000!important;border-radius:16px}
+.btn-enter{background:var(--yl-green)!important;color:#000!important;border:1px solid #000!important;box-shadow:none!important}
+
+/* top bar: the site's logo */
+.top-logo{font-size:0!important;width:96px;height:40px;background:url('logo.png') no-repeat right center/contain}
+.top-logo em{display:none}
+.avatar-sm,.av-lg,.mem-av,.post-av,.av{background:var(--yl-lavender)!important;color:#000!important;border:1px solid #000}
+
+/* the "current step" card and other green/amber blocks */
+.step-tracker{background:#000!important;color:#fff}
+.step-row.current{background:var(--yl-lime)!important;border-right-color:#000}
+.stat-hero{background:var(--yl-lime)!important}
+.stat-hero::after{display:none}
+.member-card.sponsor{background:var(--yl-lime)!important;border-color:#000}
+.mem-av-wrap.ring::before{background:#000!important}
+.jdot.current{background:#000;box-shadow:0 0 0 3px var(--yl-lavender)}
+.help-footer{background:var(--yl-lavender)!important;border-top:1px solid #000!important}
+.help-footer *{color:#000!important}
+.admin-note-toast{background:var(--yl-lime)!important;border-color:#000!important}
+
+/* buttons: the site's pills */
+.modal-complete-btn,.request-send,.btn-setup-submit{background:var(--yl-green)!important;color:#000!important;border:1px solid #000!important;border-radius:999px!important;box-shadow:none!important}
+.compose-vis-btn[data-vis="public"],.pf-vis-btn[data-vis="public"],.post-vis-badge.public{background:var(--yl-pink)!important;color:#000!important;border-color:#000!important}
+.compose-vis-btn[data-vis="community"],.post-vis-badge.community{background:var(--yl-green)!important;color:#000!important}
+
+/* cards: thin black outline like the site */
+.post-card,.compose-card,.card,.jcard,.member-card,.profile-info-card,.bulletin-card{border:1px solid #000!important;box-shadow:none!important}
