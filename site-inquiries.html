@@ -16,6 +16,9 @@
   .inq-msg{white-space:pre-wrap;font-size:14px;line-height:1.6;background:#fafafa;border-radius:10px;padding:10px 12px;margin:8px 0}
   .inq-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
   .inq-actions select{width:auto}
+  .story-text{width:100%;min-height:90px;font-size:15px;line-height:1.7}
+  .story-card.is-wait{border-inline-start:5px solid #000}
+  .st-ממתין{background:#ffe7ff}.st-אושר{background:#dfffd0}.st-נדחה{background:#eee;color:#555}
   .topic-badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:#e4e9fb;border:1px solid #000}
   .st-badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
   .st-חדשה{background:#ffe7ff}.st-בטיפול{background:#efffb0}.st-טופלה{background:#eee;color:#555}
@@ -34,6 +37,10 @@
       </div>
     </div>
     <nav id="moduleNav" class="hidden"></nav>
+    <nav id="mainNav" class="hidden">
+      <button id="tabInq" class="active">פניות</button>
+      <button id="tabStories">חברים מספרים <span id="storiesBadge"></span></button>
+    </nav>
   </div>
 </header>
 
@@ -91,6 +98,21 @@
     </div>
     <div id="listArea"><p class="loading">טוען…</p></div>
   </section>
+  <section id="viewStories" class="hidden">
+    <div class="dash-head">
+      <div>
+        <h2 style="font-size:20px">חברים מספרים</h2>
+        <p style="font-size:14px;color:var(--ink-soft)">משפטים וסיפורים שנשלחו מהאתר. מה שמאושר כאן עולה לאתר תוך שעה, בנוסח ובחתימה שאושרו. <span id="storiesCounter"></span></p>
+      </div>
+      <div class="dash-actions">
+        <button class="btn-ghost" id="refreshStories">↻ רענון</button>
+      </div>
+    </div>
+    <div class="filters">
+      <select id="sStatus"><option>ממתין</option><option>אושר</option><option>נדחה</option><option value="">הכל</option></select>
+    </div>
+    <div id="storiesArea"><p class="loading">טוען…</p></div>
+  </section>
 </main>
 <script src="shared/core.js"></script>
 <script>
@@ -111,9 +133,14 @@
     if(!roles.length){ location.href="community.html"; return; }
     $("viewLock").classList.add("hidden");
     $("viewInitLoading").classList.add("hidden");
-    $("viewList").classList.remove("hidden");
+    $("mainNav").classList.remove("hidden");
     document.querySelectorAll(".who1").forEach(el=>el.textContent=myName);
     load();
+    if(location.hash==="#stories"){ showTab("stories"); }
+    else{
+      $("viewList").classList.remove("hidden");
+      api("/site_stories?select=id&status=eq.ממתין").then(r=>{ $("storiesBadge").textContent = r.length ? "("+r.length+")" : ""; }).catch(()=>{});
+    }
   }
 
   async function load(){
@@ -164,6 +191,71 @@
       '</div>';
     }).join("");
   }
+
+  // ═══ tabs ═══
+  function showTab(name){
+    $("tabInq").classList.toggle("active",name==="inq");
+    $("tabStories").classList.toggle("active",name==="stories");
+    $("viewList").classList.toggle("hidden",name!=="inq");
+    $("viewStories").classList.toggle("hidden",name!=="stories");
+    history.replaceState(null,"",name==="stories"?"#stories":location.pathname);
+    if(name==="stories") loadStories();
+  }
+  $("tabInq").onclick=()=>showTab("inq");
+  $("tabStories").onclick=()=>showTab("stories");
+
+  // ═══ חברים מספרים ═══
+  let STORIES=[];
+  async function loadStories(){
+    $("storiesArea").innerHTML='<p class="loading">טוען…</p>';
+    try{ STORIES = await api("/site_stories?select=*&order=created_at.desc&limit=500"); }
+    catch(e){ $("storiesArea").innerHTML='<div class="empty">הטעינה נכשלה: '+esc((e.message||"").slice(0,150))+'</div>'; return; }
+    renderStories();
+  }
+  function renderStories(){
+    const st=$("sStatus").value;
+    const nWait=STORIES.filter(r=>r.status==="ממתין").length;
+    $("storiesBadge").textContent = nWait ? "("+nWait+")" : "";
+    $("storiesCounter").textContent = nWait ? "· "+nWait+" ממתינים" : "";
+    const list=STORIES.filter(r=>!st || r.status===st);
+    if(!list.length){ $("storiesArea").innerHTML='<div class="empty">אין כאן כלום כרגע.</div>'; return; }
+    $("storiesArea").innerHTML=list.map(r=>
+      '<div class="inq-card story-card'+(r.status==="ממתין"?' is-wait':'')+'" data-id="'+esc(r.id)+'">'+
+        '<div class="inq-top"><div><span class="topic-badge">'+(r.kind==="story"?"סיפור":"משפט")+'</span> <span class="st-badge st-'+esc(r.status)+'">'+esc(r.status)+'</span></div>'+
+        '<span class="inq-meta">'+esc(fmtDate(r.created_at))+(r.reviewed_by?' · '+esc(r.reviewed_by):'')+'</span></div>'+
+        (r.kind==="story"?'<div class="field"><label>כותרת</label><input data-f="title" value="'+esc(r.title||"")+'"></div>':'')+
+        '<div class="field"><label>הטקסט (אפשר לתקן לפני אישור, למשל להסיר פרט מזהה)</label><textarea class="story-text" data-f="body">'+esc(r.body||"")+'</textarea></div>'+
+        '<div class="field"><label>חתימה כפי שתופיע באתר</label><input data-f="author" value="'+esc(r.author||"")+'"></div>'+
+        '<div class="inq-actions">'+
+          (r.status!=="אושר"?'<button class="btn" data-s="אושר" style="width:auto;padding:8px 20px">✓ אישור ופרסום</button>':'<button class="btn-line" data-s="אושר" style="width:auto;padding:8px 20px">שמירת התיקונים</button>')+
+          (r.status!=="נדחה"?'<button class="btn-ghost" data-s="נדחה">'+(r.status==="אושר"?"הורדה מהאתר":"לא לפרסם")+'</button>':'')+
+          (r.status!=="ממתין"?'<button class="btn-ghost" data-s="ממתין">החזרה להמתנה</button>':'')+
+          '<button class="del" data-del title="מחיקה">🗑</button>'+
+        '</div>'+
+      '</div>').join("");
+  }
+  $("sStatus").addEventListener("input",renderStories);
+  $("refreshStories").onclick=loadStories;
+  $("storiesArea").addEventListener("click", async e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    const card=b.closest(".story-card"), id=card.dataset.id;
+    if(b.hasAttribute("data-del")){
+      if(!confirm("למחוק את הטקסט? אי אפשר לשחזר.")) return;
+      try{ await api("/site_stories?id=eq."+id,{method:"DELETE"}); STORIES=STORIES.filter(x=>x.id!==id); renderStories(); }
+      catch(err){ alert("המחיקה נכשלה: "+(err.message||"").slice(0,150)); }
+      return;
+    }
+    const status=b.dataset.s; if(!status) return;
+    const f=n=>{const el=card.querySelector('[data-f="'+n+'"]'); return el?el.value.trim():undefined;};
+    const body={status, body:f("body"), author:f("author")||"חבר/ת קהילה", reviewed_by: myName||null, reviewed_at:new Date().toISOString()};
+    if(f("title")!==undefined) body.title=f("title")||null;
+    if(!body.body){ alert("הטקסט ריק"); return; }
+    b.disabled=true;
+    try{
+      await api("/site_stories?id=eq."+id,{method:"PATCH",body:JSON.stringify(body)});
+      Object.assign(STORIES.find(x=>x.id===id),body); renderStories();
+    }catch(err){ alert("השמירה נכשלה: "+(err.message||"").slice(0,150)); b.disabled=false; }
+  });
 
   async function patch(id, body){
     await api("/site_inquiries?id=eq."+id,{method:"PATCH",body:JSON.stringify(Object.assign({updated_at:new Date().toISOString()},body))});
