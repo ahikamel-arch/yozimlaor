@@ -1687,7 +1687,6 @@
 
     <div class="modal-tab-panel active" id="mtab-info">
       <div class="modal-quote" id="m-quote"></div>
-      <div class="modal-reflect"><h4>💭 למחשבה</h4><p id="m-reflect"></p></div>
       <div class="modal-expand" id="m-expand">
         <button class="modal-expand-toggle" onclick="toggleExpand()">
           📖 קרא/י עוד על הצעד
@@ -1923,7 +1922,7 @@ function renderPostEl(p){
   el.innerHTML =
     '<div class="post-head">'+
       '<div class="av" style="background:linear-gradient(135deg,#8BA888,#4E7A4B);width:40px;height:40px;font-size:15px;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;">'+initial+'</div>'+
-      '<div class="pi"><h4>'+name+' ✨</h4>'+(p.step_number?'<div class="post-pill">🌿 צעד '+p.step_number+'</div>':'')+'</div>'+
+      '<div class="pi"><h4>'+name+' ✨</h4>'+(p.step_number!=null?'<div class="post-pill">🌿 '+(p.step_number===0?'צעד אפס':'צעד '+p.step_number)+'</div>':'')+'</div>'+
       '<span class="post-vis-badge '+cfg.cls+'">'+cfg.badge+'</span>'+
       '<span class="post-time">'+timeAgo(p.created_at)+'</span>'+
       (isSelf?'<button class="post-menu-btn" onclick="togglePostMenu(this)">⋯</button><div class="post-dropdown"><button class="dd-item danger" onclick="deleteRealPost(\''+p.id+'\')"><span class="dd-icon">🗑️</span>מחיקת הפוסט שלי</button></div>':'')+
@@ -2818,13 +2817,22 @@ function shareTaskToFeed(stepIndex, taskIndex) {
   const q = stepTasks[stepIndex][taskIndex];
   closeModal();
   switchTab('feed');
-  chipStep = stepIndex;
-  const s = steps[stepIndex];
-  if (s) document.getElementById('stepChipBtn').textContent = `🌿 צעד ${stepIndex + 1} — ${s.title}`;
+  chipStep = stepIndex - 1; // stepIndex = the step number (stepTasks[0] is step zero)
+  const s = stepAt(stepIndex - 1);
+  if (s) document.getElementById('stepChipBtn').textContent = stepIndex === 0 ? '🌿 צעד אפס' : `🌿 צעד ${stepIndex} — ${s.title}`;
   const ta = document.getElementById('newPostText');
   ta.value = answer || `💭 ${q}\n\n`;
   ta.focus();
 }
+
+// Step zero: before the recognition. Shown first in the steps list; the booklet's text, no quote (on purpose).
+const STEP_ZERO = {
+  title: "צעד אפס",
+  short: "השלב שלפני ההכרה בפגיעה",
+  quote: "",
+  expand: "צעד אפס הוא השלב בו אדם לא מכיר בפגיעה שלו. לא זוכר אותה בכלל, או לא מתייחס אליה במידה שבה היא באמת תופסת מקום בנפש.\n\nלרוב, זה נובע מתוך הדחקה והתכחשות, ומתוך חשש מלגעת בכאב.\n\nאמנם ייתכנו מצבים שבאמת הפגיעה לא השפיעה עמוקות על הנפגעת, כך שהיא פשוט תופסת פחות מקום אצלה. זה יכול להשתנות מנפגע לנפגע וממקרה למקרה. אבל בדרך כלל מדובר בהדחקה וניתוק מהאירועים הטראומטיים.\n\nבצעד אפס, אדם מנהל את החיים שלו בצורה לכאורה תקינה, הוא יכול לעבוד, לנהל מערכות יחסים, לפתח קריירה, והכל כלפי חוץ בסדר, אבל בפנים יש משהו שמפריע, משהו לא זורם. הפגיעה המינית יושבת באיזשהו מקום במוח (ובגוף), ומחכה בסבלנות לזמן המתאים.\n\nבגלל החשש שמא העיסוק בפגיעה ישאב אותנו ויחבל בשגרת חיינו, אנחנו נמנעים מלפתוח אותה.\n\nמה שתהליך הצעדים מעניק הוא ניהול שגרת חיים תקינה לצד הפגיעה. במובן מסויים, כל מטרת הצעדים היא להגיע חזרה לצעד אפס, למצב שבו אנו חיים את חיינו מבלי התעסקות מסיבית בפגיעה. אלא שאנו מבקשים לעשות זאת לא מתוך התעלמות והתכחשות, אלא מתוך הסתכלות אמיצה למקום הפגוע שבנו, מתוך הקשבה לעצמנו ונתינת ביטוי לכל צדדי הנפש.\n\nבשונה משאר הצעדים שבהם אתה צריך ליזום כדי ליישם אותם ולצעוד בהם, המעבר מצעד אפס לצעד אחד הוא לא תמיד יזום. הרבה פעמים הוא תוצאה של התרחשות מסוימת בחיים שמביאה להכרה באירועים. משהו חיצוני שעשוי לגרום לנפגע להבין שהוא בעצם מדחיק.\n\nכשאנחנו מתעלמים מאירוע שהשפיע עלינו בצורה דרמטית, אנחנו כותבים את סיפור החיים שלנו באופן לא שלם. אנחנו מדלגים על פרקים. אם אנחנו נשארים בצעד אפס, אנחנו לא באמת מתקדמים. אנחנו מנסים לספר סיפור של מישהו אחר.\n\nהיציאה מצעד אפס לצעד אחד היא השלב שבו אנחנו מסכימים להסתכל על הפרקים הכואבים בחיינו, ומחליטים לכתוב להם סוף אחר. סוף טוב. האירועים שכבר קרו לא בשליטתנו, אבל לגיבור של הסיפור, שזה אנחנו, יש את הכוח והבחירה להתייחס אליהם אחרת.\n\nאחת הסיבות שאנחנו נוטים להישאר בצעד אפס, היא בגלל דפוס הקורבנות שאימצנו לעצמנו בעקבות הפגיעה. כשם שלא התנגדנו לפגיעה, כך אנו גם עכשיו חסרי אונים ואין ביכולתנו לשנות. אנחנו צריכים להשלים עם מה שיש וזהו. אין ערך לרצונות שלנו, או ליוזמה שלנו לשינוי.\n\nהפיתוי להישאר בצעד אפס הוא מאוד גדול. אנחנו נעדיף תמיד את המוכר והידוע, ואילו האפשרות של חופש ושחרור מהפגיעה המינית מרתיעה, כי היא לוקחת אותנו אל הלא נודע. זה צעד שדורש מאיתנו אחריות, ובטבענו אנחנו מפחדים לקחת אותה, אבל בסופו של דבר הצורך האנושי בחירות, בעצמאות ובצדק, הוא חזק יותר, ובמוקדם או במאוחר, סופו להגיע."
+};
+function stepAt(i){ return i < 0 ? STEP_ZERO : steps[i]; } // i = step number - 1
 
 const steps = [
   {
@@ -3049,7 +3057,8 @@ function filterPosts(stepNum, btnEl) {
 
 function renderSteps() {
   const g = document.getElementById('steps-grid');
-  g.innerHTML = steps.map((s, i) => {
+  g.innerHTML = [STEP_ZERO].concat(steps).map((s, k) => {
+    const i = k - 1;
     const n = i + 1;
     const done = n < CURRENT_STEP;
     const current = n === CURRENT_STEP;
@@ -3070,14 +3079,14 @@ function renderSteps() {
 }
 
 function renderJourney() {
-  document.getElementById('journey-list').innerHTML = steps.map((s, i) => {
-    const n = i + 1;
+  document.getElementById('journey-list').innerHTML = [STEP_ZERO].concat(steps).map((s, k) => {
+    const n = k;
     const done = n < CURRENT_STEP;
     const current = n === CURRENT_STEP;
     return `
       <div class="jrow">
         <div class="jdot ${done?'done':current?'current':'future'}"></div>
-        <div class="jlabel ${done?'done':current?'current':''}">${n}. ${s.title}</div>
+        <div class="jlabel ${done?'done':current?'current':''}">${n ? n + '. ' + s.title : s.title}</div>
         ${done ? '<span style="font-size:13px;color:var(--sage)">✓</span>' : ''}
         ${current ? '<span style="font-size:10px;color:var(--amber);font-weight:600">← כאן</span>' : ''}
       </div>`;
@@ -3086,11 +3095,11 @@ function renderJourney() {
 
 function openModal(i) {
   currentModalStep = i;
-  const s = steps[i];
+  const s = stepAt(i);
   document.getElementById('m-num').textContent = i + 1;
   document.getElementById('m-title').textContent = s.title;
   document.getElementById('m-quote').textContent = s.quote;
-  document.getElementById('m-reflect').textContent = s.reflect;
+  document.getElementById('m-quote').style.display = s.quote ? '' : 'none'; // step zero has no quote
   document.getElementById('m-expand-body').textContent = s.expand || '';
   document.getElementById('m-expand-body').style.whiteSpace = 'pre-line'; // the booklet's paragraphs
   document.getElementById('m-quote').style.whiteSpace = 'pre-line';
@@ -3117,8 +3126,9 @@ function handleOvClick(e) { if (e.target.id === 'modal-overlay') closeModal(); }
 function openShareFromModal() {
   closeModal();
   switchTab('feed');
-  const s = steps[currentModalStep];
-  document.getElementById('stepChipBtn').textContent = `🌿 צעד ${currentModalStep + 1} — ${s.title}`;
+  const s = stepAt(currentModalStep);
+  chipStep = currentModalStep;
+  document.getElementById('stepChipBtn').textContent = currentModalStep < 0 ? '🌿 צעד אפס' : `🌿 צעד ${currentModalStep + 1} — ${s.title}`;
   document.getElementById('newPostText').focus();
 }
 
