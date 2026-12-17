@@ -365,9 +365,14 @@
               '<div class="field"><label>כותרת באתר</label><input data-ea="site_title" value="'+esc(a.site_title||"")+'" placeholder="'+(a.type==="קבוצת תמיכה"?'אם ריק: לפי ההרכב והעיר, למשל ״קבוצת נשים בירושלים״':'אם ריק: הכותרת של הפעילות')+'"></div>'+
               '<div class="field"><label>'+(a.type==="קבוצת תמיכה"?'תאריך פתיחה (אם ידוע)':'תאריך')+'</label><input type="date" data-ea="start_date" value="'+esc(a.start_date||"")+'"></div>'+
             '</div>'+
+            '<div class="row2">'+
+              '<div class="field"><label>מקום באתר (לא חובה)</label><input data-ea="site_place" maxlength="80" value="'+esc(a.site_place||"")+'" placeholder="אם ריק: העיר. למשל ״פארק קנדה – לטרון״"></div>'+
+              (a.type==="קבוצת תמיכה" ? '<div class="field"><label>מפגש אחרון (לקבוצה שהסתיימה)</label><input type="date" data-ea="end_date" value="'+esc(a.end_date||"")+'"></div>' : '')+
+            '</div>'+
+            '<div class="field"><label>שורת המועד באתר (לא חובה)</label><input data-ea="site_date_label" maxlength="80" value="'+esc(a.site_date_label||"")+'" placeholder="אם ריק: לפי היום והתדירות. למשל ״ימי ראשון, אוקטובר 2021 – מרץ 2022״"></div>'+
             '<div class="field"><label>כמה מילים לאתר (לא חובה)</label><textarea rows="2" data-ea="site_text" placeholder="בלי שמות של משתתפים או מנחים">'+esc(a.site_text||"")+'</textarea></div>'+
             '<label class="chk"><input type="checkbox" data-ea="site_full"'+(a.site_full?' checked':'')+'> הקבוצה מלאה (יופיע ״מלא״ ולא תהיה הרשמה)</label>'+
-            '<p class="q-meta">באתר מופיעים רק הכותרת, העיר, היום, השעה והתאריך. שמות המנחים והמשתתפים לא עוברים לאתר. ״הסתיימה״ מעביר את הפתק ל״קבוצות ואירועים שהיו״. העדכון באתר לוקח עד שעה.</p>')+
+            '<p class="q-meta">באתר מופיעים רק הכותרת, העיר או המקום, היום, השעה, התאריך והמילים לאתר. שמות המנחים והמשתתפים לא עוברים לאתר. ״הסתיימה״ מעביר את הפתק ל״קבוצות ואירועים שהיו״. העדכון באתר לוקח עד שעה.</p>')+
           '</fieldset>'+
           '<div style="display:flex;gap:8px">'+
             '<button type="button" class="btn" data-save-activity="'+a.id+'" style="width:auto;padding:10px 20px">💾 שמירה</button>'+
@@ -413,8 +418,10 @@
         const site=has("show_on_site") ? {
           show_on_site: wrap.querySelector('[data-ea="show_on_site"]').checked,
           site_full: wrap.querySelector('[data-ea="site_full"]').checked,
-          site_title: val("site_title")||null, site_text: val("site_text")||null, start_date: val("start_date")||null
+          site_title: val("site_title")||null, site_text: val("site_text")||null, start_date: val("start_date")||null,
+          site_place: val("site_place")||null, site_date_label: val("site_date_label")||null
         } : {};
+        if(has("end_date")) site.end_date = val("end_date")||null;
         btn.disabled=true; btn.textContent="שומר…";
         try{
           await api("/activities?id=eq."+aid,{method:"PATCH",body:JSON.stringify(Object.assign({
