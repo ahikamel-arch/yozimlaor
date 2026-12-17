@@ -102,7 +102,7 @@
     <div class="dash-head">
       <div>
         <h2 style="font-size:20px">חברים מספרים</h2>
-        <p style="font-size:14px;color:var(--ink-soft)">משפטים וסיפורים שנשלחו מהאתר. מה שמאושר כאן עולה לאתר תוך שעה, בנוסח ובחתימה שאושרו. <span id="storiesCounter"></span></p>
+        <p style="font-size:14px;color:var(--ink-soft)">משפטים וסיפורים (לדף מהשטח) ושורות של חברים על עצמם (לדף חברים מספרים) שנשלחו מהאתר. מה שמאושר כאן עולה לאתר תוך שעה, בנוסח ובחתימה שאושרו. <span id="storiesCounter"></span></p>
       </div>
       <div class="dash-actions">
         <button class="btn-ghost" id="refreshStories">↻ רענון</button>
@@ -221,7 +221,7 @@
     if(!list.length){ $("storiesArea").innerHTML='<div class="empty">אין כאן כלום כרגע.</div>'; return; }
     $("storiesArea").innerHTML=list.map(r=>
       '<div class="inq-card story-card'+(r.status==="ממתין"?' is-wait':'')+'" data-id="'+esc(r.id)+'">'+
-        '<div class="inq-top"><div><span class="topic-badge">'+(r.kind==="story"?"סיפור":"משפט")+'</span> <span class="st-badge st-'+esc(r.status)+'">'+esc(r.status)+'</span></div>'+
+        '<div class="inq-top"><div><span class="topic-badge">'+({story:"סיפור · מהשטח",quote:"משפט · מהשטח",portrait:"שורה עליי · חברים מספרים"}[r.kind]||"משפט")+'</span> <span class="st-badge st-'+esc(r.status)+'">'+esc(r.status)+'</span></div>'+
         '<span class="inq-meta">'+esc(fmtDate(r.created_at))+(r.reviewed_by?' · '+esc(r.reviewed_by):'')+'</span></div>'+
         (r.kind==="story"?'<div class="field"><label>כותרת</label><input data-f="title" value="'+esc(r.title||"")+'"></div>':'')+
         '<div class="field"><label>הטקסט (אפשר לתקן לפני אישור, למשל להסיר פרט מזהה)</label><textarea class="story-text" data-f="body">'+esc(r.body||"")+'</textarea></div>'+
