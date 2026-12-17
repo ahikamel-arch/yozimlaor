@@ -1324,44 +1324,31 @@
   <div class="setup-hero">
     <div class="setup-hero-logo">יוצ<em>א</em>ים לאור</div>
     <h2>ספר/י לנו קצת עליך</h2>
-    <p>הפרטים יעזרו לנו לדבר אליך בצורה הנכונה.<br>הכל נשמר אצלך בלבד.</p>
+    <p>שני פרטים קצרים, ואפשר להתחיל.</p>
   </div>
 
   <div class="setup-form-wrap">
     <div class="setup-note">
       <span>🔒</span>
-      <div>פרטים אלה נשמרים רק במכשיר שלך ואינם נמסרים לאף אחד. תוכל/י לשנות אותם בכל עת מהפרופיל שלך.</div>
+      <div>ברשת יופיע רק השם או הכינוי שבחרת. אפשר לשנות אותו בכל רגע מהפרופיל.</div>
     </div>
 
     <div class="form-group">
-      <label class="form-label" for="inp-fname">שם פרטי <span>(יוצג בקהילה)</span></label>
-      <input class="form-input" id="inp-fname" type="text" placeholder="למשל: רון, שירה, ד...." autocomplete="off" oninput="checkSetupForm()">
+      <label class="form-label" for="inp-fname">איך יקראו לך ברשת?</label>
+      <input class="form-input" id="inp-fname" type="text" maxlength="30" placeholder="למשל: שירה, ד. או ציפור לילה" autocomplete="off" oninput="checkSetupForm()">
+      <div style="font-size:12px;color:var(--mid);margin-top:6px">זה השם היחיד שחברי הקהילה יראו. אפשר כינוי.</div>
     </div>
 
     <div class="form-group">
-      <label class="form-label" for="inp-lname">שם משפחה <span>(אופציונלי — ראשי תיבות בסדר)</span></label>
-      <input class="form-input" id="inp-lname" type="text" placeholder='למשל: כ. או "אנונימי"' autocomplete="off">
-    </div>
-
-    <div class="form-group">
-      <label class="form-label" for="inp-year">שנת לידה</label>
-      <select class="form-select" id="inp-year" onchange="checkSetupForm()">
-        <option value="">בחר/י שנה</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label class="form-label">מגדר <span>(משפיע על הלשון בכל האתר)</span></label>
+      <label class="form-label">איך לפנות אליך?</label>
       <div class="gender-grid">
         <div class="gender-opt" id="g-female" onclick="selectGender('female')">
           <div class="g-icon">👩</div>
-          <div class="g-label">אישה</div>
-          <div class="g-sublabel">לשון נקבה</div>
+          <div class="g-label">לשון נקבה</div>
         </div>
         <div class="gender-opt" id="g-male" onclick="selectGender('male')">
           <div class="g-icon">👨</div>
-          <div class="g-label">גבר</div>
-          <div class="g-sublabel">לשון זכר</div>
+          <div class="g-label">לשון זכר</div>
         </div>
       </div>
     </div>
@@ -1927,10 +1914,16 @@ async function afterCommunityAuth(){
     await YL.api("/persons?id=eq."+myPersonId,{method:"PATCH",body:JSON.stringify({community_status:'פעיל/ה'})});
   }
   document.querySelectorAll('.screen.active').forEach(s=>s.classList.remove('active'));
-  if(!myPersonRow.display_name){
+  userProfile.gender = myPersonRow.address_form || '';
+  if(!myPersonRow.display_name || !myPersonRow.address_form){
+    // first time (or from before the address was saved): name/nickname + how to address
+    document.getElementById('inp-fname').value = myPersonRow.display_name || '';
+    if (userProfile.gender) selectGender(userProfile.gender);
+    checkSetupForm();
     document.getElementById('screen-setup').classList.add('active');
   }else{
     userProfile.firstName = myPersonRow.display_name;
+    applyGenderText();
     CURRENT_STEP = myPersonRow.current_step || 4;
     document.getElementById('screen-app').classList.add('active');
     updateProfileDisplay();
@@ -2673,6 +2666,7 @@ let selectedGender = '';
 
 function populateYears() {
   const sel = document.getElementById('inp-year');
+  if (!sel) return; // birth year is no longer asked
   const currentYear = new Date().getFullYear();
   for (let y = currentYear - 10; y >= 1930; y--) {
     const opt = document.createElement('option');
@@ -2689,23 +2683,23 @@ function selectGender(g) {
 }
 
 function checkSetupForm() {
-  // No mandatory fields — always enabled
-  document.getElementById('btn-setup-submit').disabled = false;
+  // A name (or nickname) and how to address you – both needed
+  const ok = document.getElementById('inp-fname').value.trim() !== '' && !!selectedGender;
+  document.getElementById('btn-setup-submit').disabled = !ok;
 }
 
 async function submitSetup() {
   userProfile.firstName = document.getElementById('inp-fname').value.trim();
-  userProfile.lastName = document.getElementById('inp-lname').value.trim();
-  userProfile.birthYear = document.getElementById('inp-year').value;
   userProfile.gender = selectedGender;
+  if(!userProfile.firstName || !userProfile.gender) return;
 
   if(myPersonId){
+    const patch = { display_name: userProfile.firstName, address_form: userProfile.gender };
+    if(!myPersonRow || !myPersonRow.journey_started_at) patch.journey_started_at = new Date().toISOString(); // only the first time
     try{
-      await YL.api("/persons?id=eq."+myPersonId,{method:"PATCH",body:JSON.stringify({
-        display_name: userProfile.firstName || "חבר/ה בקהילה",
-        journey_started_at: new Date().toISOString()
-      })});
-    }catch(e){ console.error(e); }
+      await YL.api("/persons?id=eq."+myPersonId,{method:"PATCH",body:JSON.stringify(patch)});
+      if(myPersonRow) Object.assign(myPersonRow, patch);
+    }catch(e){ console.error(e); showToast && showToast('השמירה נכשלה, נסו שוב'); return; }
   }
 
   document.getElementById('screen-setup').classList.remove('active');
@@ -2775,8 +2769,6 @@ function saveExtProfile() {
 // Edit profile — go back to setup screen prefilled
 function openEditProfile() {
   document.getElementById('inp-fname').value = userProfile.firstName;
-  document.getElementById('inp-lname').value = userProfile.lastName;
-  document.getElementById('inp-year').value = userProfile.birthYear;
   if (userProfile.gender) selectGender(userProfile.gender);
   checkSetupForm();
   document.getElementById('screen-app').classList.remove('active');
