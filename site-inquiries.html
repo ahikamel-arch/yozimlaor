@@ -225,7 +225,15 @@
         '<span class="inq-meta">'+esc(fmtDate(r.created_at))+(r.reviewed_by?' · '+esc(r.reviewed_by):'')+'</span></div>'+
         (r.kind==="story"?'<div class="field"><label>כותרת</label><input data-f="title" value="'+esc(r.title||"")+'"></div>':'')+
         '<div class="field"><label>הטקסט (אפשר לתקן לפני אישור, למשל להסיר פרט מזהה)</label><textarea class="story-text" data-f="body">'+esc(r.body||"")+'</textarea></div>'+
-        '<div class="field"><label>חתימה כפי שתופיע באתר</label><input data-f="author" value="'+esc(r.author||"")+'"></div>'+
+        (r.kind==="portrait"
+          ? '<div class="field"><label>שם או כינוי (ריק = בלי שם)</label><input data-f="author" value="'+esc(r.author||"")+'"></div>'+
+            '<div class="field-row" style="display:flex;gap:8px;flex-wrap:wrap">'+
+              '<div class="field" style="flex:1;min-width:110px"><label>מגדר</label><select data-f="gender"><option value="">לא צוין</option>'+["אישה","גבר"].map(g=>'<option'+(r.gender===g?' selected':'')+'>'+g+'</option>').join("")+'</select></div>'+
+              '<div class="field" style="flex:1;min-width:110px"><label>שנת לידה</label><input data-f="birth_year" inputmode="numeric" maxlength="4" value="'+esc(r.birth_year||"")+'"></div>'+
+              '<div class="field" style="flex:2;min-width:160px"><label>מאיפה (כמו שיופיע: "מרמת השרון")</label><input data-f="place" maxlength="40" value="'+esc(r.place||"")+'"></div>'+
+            '</div>'+
+            '<p style="font-size:13px;color:var(--ink-soft);margin:4px 0 0">באתר יופיע: <b>'+esc(portraitLine(r))+'</b> · הגיל מחושב לבד משנת הלידה. כדאי לוודא שהשילוב של גיל, מקום והטקסט לא מזהה מישהו ביישוב קטן.</p>'
+          : '<div class="field"><label>חתימה כפי שתופיע באתר</label><input data-f="author" value="'+esc(r.author||"")+'"></div>')+
         '<div class="inq-actions">'+
           (r.status!=="אושר"?'<button class="btn" data-s="אושר" style="width:auto;padding:8px 20px">✓ אישור ופרסום</button>':'<button class="btn-line" data-s="אושר" style="width:auto;padding:8px 20px">שמירת התיקונים</button>')+
           (r.status!=="נדחה"?'<button class="btn-ghost" data-s="נדחה">'+(r.status==="אושר"?"הורדה מהאתר":"לא לפרסם")+'</button>':'')+
@@ -233,6 +241,11 @@
           '<button class="del" data-del title="מחיקה">🗑</button>'+
         '</div>'+
       '</div>').join("");
+  }
+  function portraitLine(r){
+    const y=parseInt(r.birth_year,10), age=y?(new Date().getFullYear()-y):0;
+    const who=age?((r.gender==="אישה"?"בת ":r.gender==="גבר"?"בן ":"גיל ")+age):"";
+    return [r.author||"", (who+" "+(r.place||"")).trim()].filter(Boolean).join(" · ")||"(בלי פרטים)";
   }
   $("sStatus").addEventListener("input",renderStories);
   $("refreshStories").onclick=loadStories;
@@ -247,7 +260,12 @@
     }
     const status=b.dataset.s; if(!status) return;
     const f=n=>{const el=card.querySelector('[data-f="'+n+'"]'); return el?el.value.trim():undefined;};
-    const body={status, body:f("body"), author:f("author")||"חבר/ת קהילה", reviewed_by: myName||null, reviewed_at:new Date().toISOString()};
+    const kind=(STORIES.find(x=>x.id===id)||{}).kind;
+    const body={status, body:f("body"), author:kind==="portrait"?(f("author")||null):(f("author")||"חבר/ת קהילה"), reviewed_by: myName||null, reviewed_at:new Date().toISOString()};
+    if(kind==="portrait"){
+      const y=parseInt(f("birth_year"),10);
+      body.gender=f("gender")||null; body.birth_year=(y>=1920&&y<=2015)?y:null; body.place=f("place")||null;
+    }
     if(f("title")!==undefined) body.title=f("title")||null;
     if(!body.body){ alert("הטקסט ריק"); return; }
     b.disabled=true;
