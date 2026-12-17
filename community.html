@@ -1511,7 +1511,7 @@
       <div class="journal-header">
         <div>
           <h2>היומן שלי 📓</h2>
-          <p>פרטי לחלוטין — נשמר רק אצלך</p>
+          <p>פרטי לחלוטין – רק את/ה יכול/ה לקרוא את מה שכתוב כאן</p>
         </div>
         <button class="journal-new-btn" onclick="openJournalCompose()">
           <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
@@ -2306,23 +2306,10 @@ function editJournalEntry() {
 }
 
 // ============ MEMBER PROFILE POPUP ============
-const MEMBERS_DATA = [
-  { name:'רחל', initial:'ר', colors:'#B8664A,#8A3F2C', step:'5', isSponsor:false },
-  { name:'דניאל', initial:'ד', colors:'#000,#000', step:'9', isSponsor:false },
-  { name:'נועה 💚', initial:'נ', colors:'#8BA888,#3A6038', step:'12', isSponsor:true, stars:'★★★★★',
-    groups:['👩 קבוצת נשים ירושלים','🤝 קבוצה מעורבת תל אביב'],
-    reviews:[{s:'★★★★★',t:'נועה ידעה בדיוק מה אני צריכה לשמוע. מעולם לא הרגשתי לבד בתהליך.',n:'— רחל, צעד 6'},{s:'★★★★★',t:'הסבלנות שלה אין סוף. עזרה לי להתמודד עם הצעד הכי קשה.',n:'— שירה, צעד 9'}]
-  },
-  { name:'שירה', initial:'ש', colors:'#7A9FBF,#3A6080', step:'1', isSponsor:false },
-  { name:'ליאת', initial:'ל', colors:'#BF7BAA,#8F3A6A', step:'6', isSponsor:false },
-  { name:'אורי', initial:'א', colors:'#9FA870,#6E7A30', step:'12', isSponsor:true, stars:'★★★★★',
-    groups:['👨 קבוצת גברים מערב בנימין','🤝 קבוצה מעורבת רמת גן'],
-    reviews:[{s:'★★★★★',t:'אורי נתן לי כלים שלא קיבלתי משום מקום אחר. שינה את כיוון התהליך שלי.',n:'— דניאל, צעד 8'}]
-  }
-];
+// (the old made-up members/“sponsors” sample was removed – the members list comes from community_directory)
 
 function openMemberProfile(idx) {
-  const m = MEMBERS_DATA[idx];
+  const m = null; // no member pages yet (the sample data is gone)
   if (!m) return;
   const av = document.getElementById('mp-av');
   av.textContent = m.initial;
