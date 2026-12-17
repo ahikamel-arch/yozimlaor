@@ -2060,7 +2060,7 @@ function renderMembers(){
     return '<div class="member-card'+(m.id===myPersonId?' is-me':'')+'">'+
       '<div class="mem-av-wrap"><div class="mem-av">'+YL.esc((m.display_name||'?').charAt(0))+'</div></div>'+
       '<div class="mem-name">'+nm+(m.id===myPersonId?' (את/ה)':'')+'</div>'+
-      (m.age?'<div class="mem-age">גיל '+(+m.age)+'</div>':'')+
+      (m.age?'<div class="mem-age">'+(m.address_form==='female'?'בת ':m.address_form==='male'?'בן ':'גיל ')+(+m.age)+'</div>':'')+
       (m.current_step!=null?'<div class="mem-pill">צעד '+(+m.current_step)+'</div>':'')+
     '</div>';
   }).join('');
