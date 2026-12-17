@@ -123,6 +123,10 @@
     cursor: pointer; position: relative; z-index: 1; transition: all 0.3s;
   }
   .btn-enter:hover { background: var(--amber-light); transform: translateY(-2px); }
+  .landing-join { position: relative; z-index: 1; margin-top: 18px; font-size: 14px; line-height: 1.6; color: #2b2b2b; max-width: 300px; }
+  .landing-join a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .login-join { margin-top: 14px; font-size: 13px; line-height: 1.6; color: var(--mid); text-align: center; }
+  .login-join a { color: inherit; font-weight: 700; }
   .landing-safety {
     position: relative; z-index: 1; margin-top: 28px;
     color: rgba(245,241,235,0.35); font-size: 12px; line-height: 1.7; max-width: 290px;
@@ -1270,6 +1274,7 @@
     <div class="lp"><div class="lp-icon">✨</div><div class="lp-label">משמעות</div></div>
   </div>
   <button class="btn-enter" onclick="showCommunityLogin()">כניסה לקהילה</button>
+  <div class="landing-join">הרשת פתוחה לחברות ולחברי הקהילה שהכרנו.<br>עוד לא בקהילה? <a href="https://www.yozimlaor.org.il/?join=network#join-activity">להצטרפות ←</a></div>
   <div class="landing-safety">🔒 אנונימיות מלאה. שמך האמיתי לא נדרש. התוכן נגיש לחברי הקהילה בלבד.</div>
 </div>
 
@@ -1291,6 +1296,7 @@
     <button class="btn-setup-submit" id="cl-btn" onclick="communityLogin()">כניסה</button>
     <button onclick="forgotPassword()" style="width:100%;background:none;border:none;color:var(--sage-dark);font-size:13px;margin-top:12px;cursor:pointer;font-family:'Heebo',sans-serif;text-decoration:underline">שכחתי סיסמה</button>
     <button onclick="document.getElementById('screen-login').classList.remove('active');document.getElementById('screen-landing').classList.add('active')" style="width:100%;background:none;border:none;color:var(--mid);font-size:13px;margin-top:8px;cursor:pointer;font-family:'Heebo',sans-serif">חזרה</button>
+    <p class="login-join">עוד אין לך חשבון? הכניסה בהזמנה מהעמותה. <a href="https://www.yozimlaor.org.il/?join=network#join-activity">להצטרפות ←</a></p>
   </div>
 </div>
 
