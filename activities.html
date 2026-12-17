@@ -291,7 +291,14 @@
     $("listArea").innerHTML='<p class="loading">טוען…</p>';
     try{
       activities=await api("/activities?order=created_at.desc");
+      // Coming from the website ("עריכה באפליקציה"): open that activity for editing.
+      const m=location.hash.match(/^#edit=([0-9a-f-]{36})$/);
+      if(m && activities.some(a=>a.id===m[1])){
+        editingActivityId=m[1];
+        history.replaceState(null,"",location.pathname+location.search);
+      }
       renderActivities();
+      if(editingActivityId){ const el=document.getElementById("act-"+editingActivityId); if(el) el.scrollIntoView({block:"start"}); }
     }catch(e){
       $("listArea").innerHTML='<div class="empty"><p>הטעינה נכשלה</p><p>'+esc(e.message.slice(0,200))+'</p></div>';
     }
@@ -323,7 +330,7 @@
 
     area.innerHTML = list.map(a=>{
       if(editingActivityId===a.id){
-        return '<div class="q-card">'+
+        return '<div class="q-card" id="act-'+a.id+'">'+
           '<div class="row2">'+
             '<div class="field"><label>סוג</label><select data-ea="type">'+
               TYPES.map(t=>'<option'+(a.type===t?' selected':'')+'>'+t+'</option>').join('')+
