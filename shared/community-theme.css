@@ -18,7 +18,7 @@
   /* the page's own colours, mapped onto the site's */
   --cream:#fbfcfe; --warm-white:#fff;
   --sage:#000; --sage-light:#9a9a9a; --sage-dark:#000;
-  --amber:#000; --amber-light:var(--yl-pink); --amber-pale:var(--yl-lime);
+  --amber:#000; --amber-light:var(--yl-pink); --amber-pale:var(--yl-green);
   --dark:#000; --mid:#4a4a4a; --light:#8a8a8a;
   --border:#d6d6d6;
   --shadow:none; --shadow-md:0 6px 24px rgba(0,0,0,.08);
@@ -51,17 +51,17 @@ body{background:var(--cream);color:#000}
 .top-logo em{display:none}
 .avatar-sm,.av-lg,.mem-av,.post-av,.av{background:var(--yl-lavender)!important;color:#000!important;border:1px solid #000}
 
-/* the "current step" card and other green/amber blocks */
+/* the "current step" card and other highlighted blocks: the site's green (its lime didn't sit well here) */
 .step-tracker{background:#000!important;color:#fff}
-.step-row.current{background:var(--yl-lime)!important;border-right-color:#000}
-.stat-hero{background:var(--yl-lime)!important}
+.step-row.current{background:var(--yl-green)!important;border-right-color:#000}
+.stat-hero{background:var(--yl-green)!important}
 .stat-hero::after{display:none}
-.member-card.sponsor{background:var(--yl-lime)!important;border-color:#000}
+.member-card.sponsor{background:var(--yl-green)!important;border-color:#000}
 .mem-av-wrap.ring::before{background:#000!important}
 .jdot.current{background:#000;box-shadow:0 0 0 3px var(--yl-lavender)}
 .help-footer{background:var(--yl-lavender)!important;border-top:1px solid #000!important}
 .help-footer *{color:#000!important}
-.admin-note-toast{background:var(--yl-lime)!important;border-color:#000!important}
+.admin-note-toast{background:var(--yl-green)!important;border-color:#000!important}
 
 /* buttons: the site's pills */
 .modal-complete-btn,.request-send,.btn-setup-submit{background:var(--yl-green)!important;color:#000!important;border:1px solid #000!important;border-radius:999px!important;box-shadow:none!important}
