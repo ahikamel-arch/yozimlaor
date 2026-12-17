@@ -1568,25 +1568,15 @@
   <div id="tab-profile" class="tab">
     <div class="pw">
       <div class="pt">
-        <div class="av-lg-wrap" style="cursor:pointer;position:relative;width:76px;height:76px;margin:0 auto 12px;">
+        <div class="av-lg-wrap" style="position:relative;width:76px;height:76px;margin:0 auto 12px;">
           <div class="av-lg" id="profile-av-lg">?</div>
-          <div class="av-photo-badge">📷</div>
-          <input type="file" id="photo-input" accept="image/*" onchange="handlePhotoUpload(event)"
-            style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:10;">
         </div>
         <div class="pname" id="profile-name-display">—</div>
         <div class="psince" id="profile-since-display">—</div>
       </div>
 
-      <div style="display:flex;gap:8px;margin-bottom:16px;padding:0 20px">
-        <button class="profile-edit-btn" style="flex:1" onclick="openEditProfile()">
-          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-          שם / גיל / מגדר
-        </button>
-        <button class="profile-edit-btn" style="flex:1" onclick="openExtProfile()">
-          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-          פרטים נוספים
-        </button>
+      <div style="padding:0 20px;margin-bottom:8px">
+        <button class="profile-edit-btn" style="width:100%" onclick="openEditProfile()">✏️ שם או כינוי, גיל ולשון</button>
       </div>
 
       <div style="padding:0 20px;margin-bottom:16px">
@@ -1616,118 +1606,8 @@
           <div class="stat-hero-arrow">‹</div>
         </div>
         <div class="stats-row-secondary">
-          <div class="stat"><div class="stat-n">17</div><div class="stat-l" id="stat-shares-label">שיתופים</div></div>
-          <div class="stat"><div class="stat-n">112</div><div class="stat-l">חיבוקים</div></div>
-        </div>
-      </div>
-
-      <div class="profile-info-card">
-        <div class="pic-header">
-          <h3>פרטים אישיים</h3>
-          <button class="profile-edit-btn" onclick="openEditProfile()" style="padding:6px 12px;font-size:12px">✏️ עריכה</button>
-        </div>
-
-        <!-- שם פרטי -->
-        <div class="pf-row" id="pfr-firstName">
-          <div class="pf-row-main">
-            <span class="info-key">שם פרטי</span>
-            <span class="info-val" id="info-firstName">—</span>
-          </div>
-          <button class="pf-vis-btn" id="vis-firstName" data-vis="community" onclick="cycleFieldVis(this,'firstName')">👥 קהילה</button>
-        </div>
-
-        <!-- שם משפחה -->
-        <div class="pf-row" id="pfr-lastName">
-          <div class="pf-row-main">
-            <span class="info-key">שם משפחה</span>
-            <span class="info-val" id="info-lastName">—</span>
-          </div>
-          <button class="pf-vis-btn" id="vis-lastName" data-vis="community" onclick="cycleFieldVis(this,'lastName')">👥 קהילה</button>
-        </div>
-
-        <!-- שנת לידה -->
-        <div class="pf-row">
-          <div class="pf-row-main">
-            <span class="info-key">שנת לידה</span>
-            <span class="info-val" id="info-year">—</span>
-          </div>
-          <button class="pf-vis-btn" id="vis-year" data-vis="community" onclick="cycleFieldVis(this,'year')">👥 קהילה</button>
-        </div>
-
-        <!-- מגדר -->
-        <div class="pf-row">
-          <div class="pf-row-main">
-            <span class="info-key">מגדר</span>
-            <span class="info-val" id="info-gender">—</span>
-          </div>
-          <button class="pf-vis-btn" id="vis-gender" data-vis="community" onclick="cycleFieldVis(this,'gender')">👥 קהילה</button>
-        </div>
-
-        <!-- סטטוס -->
-        <div class="pf-row">
-          <div class="pf-row-main">
-            <span class="info-key">סטטוס</span>
-            <span class="info-val" id="info-status">—</span>
-          </div>
-          <button class="pf-vis-btn" id="vis-status" data-vis="community" onclick="cycleFieldVis(this,'status')">👥 קהילה</button>
-        </div>
-
-        <!-- עיסוק -->
-        <div class="pf-row">
-          <div class="pf-row-main">
-            <span class="info-key">עיסוק</span>
-            <span class="info-val" id="info-occupation">—</span>
-          </div>
-          <button class="pf-vis-btn" id="vis-occupation" data-vis="community" onclick="cycleFieldVis(this,'occupation')">👥 קהילה</button>
-        </div>
-
-        <!-- מקום מגורים -->
-        <div class="pf-row">
-          <div class="pf-row-main">
-            <span class="info-key">מקום מגורים</span>
-            <span class="info-val" id="info-city">—</span>
-          </div>
-          <button class="pf-vis-btn" id="vis-city" data-vis="community" onclick="cycleFieldVis(this,'city')">👥 קהילה</button>
-        </div>
-
-        <!-- טלפון -->
-        <div class="pf-row">
-          <div class="pf-row-main">
-            <span class="info-key">טלפון</span>
-            <span class="info-val" id="info-phone">—</span>
-          </div>
-          <button class="pf-vis-btn" id="vis-phone" data-vis="community" onclick="cycleFieldVis(this,'phone')">👥 קהילה</button>
-        </div>
-
-        <!-- אימייל -->
-        <div class="pf-row">
-          <div class="pf-row-main">
-            <span class="info-key">אימייל</span>
-            <span class="info-val" id="info-email">—</span>
-          </div>
-          <button class="pf-vis-btn" id="vis-email" data-vis="community" onclick="cycleFieldVis(this,'email')">👥 קהילה</button>
-        </div>
-
-        <div class="pf-row" style="border-bottom:none">
-          <div class="pf-row-main">
-            <span class="info-key">חבר/ה מאז</span>
-            <span class="info-val" id="info-joined">—</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- הסיפור שלי -->
-      <div class="profile-info-card" style="margin-top:12px">
-        <div class="pic-header">
-          <h3>הסיפור שלי</h3>
-          <label class="pf-visibility" style="margin-right:auto">
-            <button class="pf-vis-btn" id="vis-story" data-vis="community" onclick="cycleFieldVis(this,'story')">👥 קהילה</button>
-            <span class="pf-vis-label">יוצג בקהילה</span>
-          </label>
-          <button class="profile-edit-btn" onclick="openStoryEdit()" style="padding:6px 12px;font-size:12px">✏️ עריכה</button>
-        </div>
-        <div class="pf-story-text" id="info-story">
-          <span style="color:var(--light);font-size:13px">עוד לא כתבת את הסיפור שלך — זה המקום לשתף כיצד הגעת לכאן, מה עברת, ואיפה אתה/את היום.</span>
+          <div class="stat"><div class="stat-n" id="stat-my-posts">0</div><div class="stat-l" id="stat-shares-label">שיתופים שכתבתי</div></div>
+          <div class="stat"><div class="stat-n" id="stat-my-hugs">0</div><div class="stat-l">חיבוקים שקיבלתי</div></div>
         </div>
       </div>
 
@@ -1773,71 +1653,6 @@
       <div class="nav-icon-wrap"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>
       הפרופיל
     </button>
-  </div>
-</div>
-
-<!-- STORY EDIT OVERLAY -->
-<div class="story-edit-overlay" id="story-edit-overlay" onclick="closeStoryEdit(event)">
-  <div class="story-edit-sheet">
-    <div class="sheet-handle"></div>
-    <h3>📖 הסיפור שלי</h3>
-    <p>כתוב/י כיצד הגעת ל"יוצאים לאור", מה עברת, ואיפה אתה/את היום במסע. זה יוצג בפרופיל שלך אם תבחר/י לחשוף.</p>
-    <textarea class="story-textarea" id="story-textarea" placeholder="הסיפור שלי..."></textarea>
-    <button class="story-save-btn" onclick="saveStory()">שמירה</button>
-    <button class="story-cancel-btn" onclick="closeStoryEdit()">ביטול</button>
-  </div>
-</div>
-
-<!-- STORY EDIT OVERLAY -->
-<div class="story-edit-overlay" id="story-edit-overlay" onclick="closeStoryEdit(event)">
-  <div class="story-edit-sheet">
-    <div class="sheet-handle"></div>
-    <h3>📖 הסיפור שלי</h3>
-    <p>כתוב/י כיצד הגעת ל"יוצאים לאור", מה עברת, ואיפה אתה/את היום במסע.</p>
-    <textarea class="story-textarea" id="story-textarea" placeholder="הסיפור שלי..."></textarea>
-    <button class="story-save-btn" onclick="saveStory()">שמירה</button>
-    <button class="story-cancel-btn" onclick="closeStoryEdit()">ביטול</button>
-  </div>
-</div>
-
-<!-- EXTENDED PROFILE EDIT OVERLAY -->
-<div class="story-edit-overlay" id="ext-profile-overlay" onclick="closeExtProfile(event)">
-  <div class="story-edit-sheet">
-    <div class="sheet-handle"></div>
-    <h3>✏️ עריכת פרטים אישיים</h3>
-    <div class="form-group" style="margin-bottom:10px">
-      <label class="form-label">סטטוס</label>
-      <select class="form-select" id="ep-status">
-        <option value="">— בחר/י —</option>
-        <option value="רווק/ה">רווק/ה</option>
-        <option value="נשוי/אה">נשוי/אה</option>
-        <option value="גרוש/ה">גרוש/ה</option>
-        <option value="אלמן/ה">אלמן/ה</option>
-        <option value="בזוגיות">בזוגיות</option>
-      </select>
-    </div>
-    <div class="form-group" style="margin-bottom:10px">
-      <label class="form-label">עיסוק / מקצוע</label>
-      <input class="form-input" id="ep-occupation" type="text" placeholder='למשל: מורה, מהנדס, סטודנט...'>
-    </div>
-    <div class="form-group" style="margin-bottom:10px">
-      <label class="form-label">מקום מגורים</label>
-      <input class="form-input" id="ep-city" type="text" placeholder="עיר או אזור...">
-    </div>
-    <div class="form-group" style="margin-bottom:10px">
-      <label class="form-label">טלפון</label>
-      <input class="form-input" id="ep-phone" type="tel" placeholder="050-0000000">
-    </div>
-    <div class="form-group" style="margin-bottom:16px">
-      <label class="form-label">אימייל</label>
-      <input class="form-input" id="ep-email" type="email" placeholder="mail@example.com">
-    </div>
-    <div class="form-group" style="margin-bottom:16px">
-      <label class="form-label">יום במסע (לחברים שמצטרפים באמצע התהליך)</label>
-      <input class="form-input" id="ep-journey-day" type="number" min="1" placeholder="1">
-    </div>
-    <button class="story-save-btn" onclick="saveExtProfile()">שמירה</button>
-    <button class="story-cancel-btn" onclick="closeExtProfile()">ביטול</button>
   </div>
 </div>
 
@@ -1924,6 +1739,9 @@ async function afterCommunityAuth(){
   document.querySelectorAll('.screen.active').forEach(s=>s.classList.remove('active'));
   userProfile.gender = myPersonRow.address_form || '';
   userProfile.birthYear = myPersonRow.birth_year ? String(myPersonRow.birth_year) : '';
+  const since = myPersonRow.journey_started_at || myPersonRow.created_at;
+  userProfile.joinedDate = since ? new Date(since).toLocaleDateString('he-IL', { year:'numeric', month:'long' }) : '';
+  loadMyStats();
   if(!myPersonRow.display_name || !myPersonRow.address_form){
     // first time (or from before the address was saved): name/nickname + how to address
     document.getElementById('inp-fname').value = myPersonRow.display_name || '';
@@ -2036,6 +1854,20 @@ function timeAgo(iso){
 // Names and steps of community members, from the function community_directory()
 // (only display name, avatar, step and – if given – age: no phone, email, real name or birth year).
 let DIRECTORY = {};
+// Profile numbers – real ones: posts I wrote, hugs on them.
+async function loadMyStats(){
+  if(!myPersonId) return;
+  try{
+    const mine = await YL.api("/community_posts?person_id=eq."+myPersonId+"&select=id");
+    let hugs = 0;
+    if(mine.length){
+      const likes = await YL.api("/community_likes?post_id=in.("+mine.map(p=>p.id).join(",")+")&select=id");
+      hugs = likes.length;
+    }
+    const a=document.getElementById('stat-my-posts'), b=document.getElementById('stat-my-hugs');
+    if(a) a.textContent = mine.length; if(b) b.textContent = hugs;
+  }catch(e){ console.error('loadMyStats failed', e); }
+}
 async function loadDirectory(){
   try{
     const rows = await YL.api("/rpc/community_directory",{method:"POST",body:"{}"});
@@ -2222,7 +2054,7 @@ let userProfile = {
   phone: '',
   email: '',
   story: '',
-  joinedDate: new Date().toLocaleDateString('he-IL', { year:'numeric', month:'long' }),
+  joinedDate: '', // from the member's row (when they first came in)
   journeyDayOffset: 1, // editable "day N in the journey" — not tied to real elapsed time
   visibility: { firstName:'community', lastName:'private', year:'private', gender:'community', status:'private', occupation:'private', city:'private', phone:'private', email:'private', story:'private' }
 };
@@ -2239,7 +2071,8 @@ function t(f, m, o) {
 function updateProfileDisplay() {
   const g = userProfile.gender;
   const name = userProfile.firstName || t('משתתפת', 'משתתף', 'משתתף/ת');
-  const fullname = [userProfile.firstName, userProfile.lastName].filter(Boolean).join(' ');
+  const age = userProfile.birthYear ? (new Date().getFullYear() - parseInt(userProfile.birthYear,10)) : 0;
+  const fullname = userProfile.firstName + (age ? ' · ' + t('בת ','בן ','גיל ') + age : '');
 
   // Avatar initials
   const av = document.getElementById('profile-av-lg');
@@ -2253,7 +2086,7 @@ function updateProfileDisplay() {
   const nameEl = document.getElementById('profile-name-display');
   if (nameEl) nameEl.textContent = fullname || '—';
   const sinceEl = document.getElementById('profile-since-display');
-  if (sinceEl) sinceEl.textContent = `${t('חברה','חבר','חבר/ה')} מאז ${userProfile.joinedDate} · יום ${userProfile.journeyDayOffset} במסע`;
+  if (sinceEl) sinceEl.textContent = userProfile.joinedDate ? `${t('חברה','חבר','חבר/ה')} בקהילה מאז ${userProfile.joinedDate}` : '';
 
   // Info rows
   const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || '—'; };
