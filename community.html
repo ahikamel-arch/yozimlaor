@@ -8,14 +8,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&family=Frank+Ruhl+Libre:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --cream: #FAF8F4;
-    --warm-white: #FDFBF8;
+    --cream: #fbfcfe;
+    --warm-white: #fbfcfe;
     --sage: #8BA888;
     --sage-light: #B5CDB3;
     --sage-dark: #4E7A4B;
-    --amber: #C8933C;
+    --amber: #000;
     --amber-light: #E8C080;
-    --amber-pale: #FDF4E3;
+    --amber-pale: #fbfcfe;
     --terracotta: #B8664A;
     --dark: #2A2A2A;
     --mid: #555;
@@ -69,7 +69,7 @@
     content: '';
     position: absolute;
     width: 500px; height: 500px;
-    background: radial-gradient(circle, rgba(200,147,60,0.12) 0%, transparent 65%);
+    background: radial-gradient(circle, var(--yl-lime) 0%, transparent 65%);
     top: -80px; right: -80px;
     border-radius: 50%;
     pointer-events: none;
@@ -91,7 +91,7 @@
   .landing-logo {
     font-family: 'Frank Ruhl Libre', serif;
     font-size: 64px; font-weight: 300;
-    color: #F5F1EB; letter-spacing: 6px;
+    color: #fbfcfe; letter-spacing: 6px;
     margin-bottom: 4px; position: relative; z-index: 1; line-height: 1;
   }
   .landing-logo em { color: var(--amber-light); font-style: normal; }
@@ -208,7 +208,7 @@
   /* PERSISTENT HELP FOOTER */
   .help-footer {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 99;
-    background: #f3ece2; border-top: 1px solid rgba(184,102,74,0.18);
+    background: #fbfcfe; border-top: 1px solid rgba(184,102,74,0.18);
     padding: 6px 16px; display: flex; align-items: center;
     justify-content: center; gap: 14px; font-size: 11px; color: var(--terracotta);
   }
@@ -270,7 +270,7 @@
   }
   .compose-vis-btn:hover { border-color: var(--sage); }
   .compose-vis-btn[data-vis="community"] { background: rgba(78,122,75,0.08); border-color: var(--sage-light); color: var(--sage-dark); }
-  .compose-vis-btn[data-vis="public"]    { background: rgba(200,147,60,0.1); border-color: var(--amber); color: #9A6A20; }
+  .compose-vis-btn[data-vis="public"]    { background: var(--yl-lime); border-color: var(--amber); color: #000; }
   .compose-vis-btn[data-vis="private"]   { background: rgba(0,0,0,0.04); border-color: #ccc; color: #888; }
   .btn-share {
     background: var(--sage-dark); color: white; border: none;
@@ -284,7 +284,7 @@
     margin-right: 6px; flex-shrink: 0;
   }
   .post-vis-badge.community { background: rgba(78,122,75,0.1); color: var(--sage-dark); }
-  .post-vis-badge.public    { background: rgba(200,147,60,0.12); color: #9A6A20; }
+  .post-vis-badge.public    { background: var(--yl-lime); color: #000; }
   .post-vis-badge.private   { background: rgba(0,0,0,0.05); color: #888; }
 
   /* POST CARD */
@@ -470,10 +470,10 @@
     font-family: 'Heebo', sans-serif; font-weight: 700; cursor: pointer; margin-bottom: 10px;
   }
   .modal-complete-btn {
-    width: 100%; background: linear-gradient(135deg, var(--amber), #C8933C); color: white; border: none;
+    width: 100%; background: linear-gradient(135deg, var(--amber), #000); color: white; border: none;
     padding: 14px; border-radius: 12px; font-size: 14px;
     font-family: 'Heebo', sans-serif; font-weight: 700; cursor: pointer; margin-bottom: 10px;
-    box-shadow: 0 3px 12px rgba(200,147,60,0.35);
+    box-shadow: 0 3px 12px var(--yl-lime);
   }
   .modal-close-btn {
     width: 100%; background: transparent; color: var(--light);
@@ -519,7 +519,7 @@
   }
   .request-box {
     background: var(--amber-pale); border-radius: 16px; padding: 16px;
-    border: 1px solid rgba(200,147,60,0.2); margin-bottom: 20px;
+    border: 1px solid var(--yl-lime); margin-bottom: 20px;
   }
   .request-box h4 {
     font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 8px;
@@ -800,7 +800,7 @@
   .member-card.is-me { outline: 2px solid var(--sage-dark); }
   .members-grid { padding: 8px 20px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .member-card { background: var(--warm-white); border-radius: 16px; padding: 16px; text-align: center; box-shadow: var(--shadow); border: 1px solid var(--border); }
-  .member-card.sponsor { border-color: rgba(200,147,60,0.3); background: linear-gradient(180deg, var(--amber-pale) 0%, var(--warm-white) 45%); }
+  .member-card.sponsor { border-color: var(--yl-lime); background: linear-gradient(180deg, var(--amber-pale) 0%, var(--warm-white) 45%); }
   .mem-av-wrap { width: 58px; height: 58px; margin: 0 auto 8px; position: relative; }
   .mem-av-wrap.ring::before {
     content: ''; position: absolute; inset: -3px; border-radius: 50%;
@@ -810,7 +810,7 @@
   .mem-av-wrap.ring .mem-av { position: absolute; inset: 3px; width: auto; height: auto; margin: 0; }
   .mem-name { font-size: 14px; font-weight: 600; color: var(--dark); }
   .mem-pill { display: inline-block; font-size: 10px; color: var(--sage-dark); background: rgba(78,122,75,0.1); padding: 3px 10px; border-radius: 20px; margin: 5px 0 8px; }
-  .mem-sponsor-tag { font-size: 10px; color: #9A6A20; font-weight: 700; margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 3px; }
+  .mem-sponsor-tag { font-size: 10px; color: #000; font-weight: 700; margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 3px; }
   .mem-quote { font-size: 11px; color: var(--light); line-height: 1.5; font-style: italic; }
   .btn-hug { margin-top: 10px; background: transparent; border: 1px solid var(--sage-light); color: var(--sage-dark); padding: 6px 14px; border-radius: 20px; font-size: 11px; font-family: 'Heebo', sans-serif; cursor: pointer; transition: all 0.2s; }
   .btn-hug:hover { background: var(--sage-dark); color: white; border-color: var(--sage-dark); }
@@ -823,16 +823,16 @@
   .psince { font-size: 12px; color: var(--light); }
   .stats-row { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
   .stat-hero {
-    background: linear-gradient(135deg, var(--amber-pale) 0%, #FBF6EC 100%);
+    background: linear-gradient(135deg, var(--amber-pale) 0%, #fbfcfe 100%);
     border-radius: 18px; padding: 16px 18px;
-    border: 1px solid rgba(200,147,60,0.25);
+    border: 1px solid var(--yl-lime);
     display: flex; align-items: center; gap: 14px; position: relative;
     overflow: hidden; cursor: pointer; transition: transform 0.15s;
   }
   .stat-hero:hover { transform: scale(1.02); }
   .stat-hero::after {
     content: ''; position: absolute; width: 130px; height: 130px;
-    background: radial-gradient(circle, rgba(200,147,60,0.1) 0%, transparent 70%);
+    background: radial-gradient(circle, var(--yl-lime) 0%, transparent 70%);
     top: -36px; left: -36px; border-radius: 50%; pointer-events: none;
   }
   .stat-hero-num {
@@ -840,7 +840,7 @@
     color: var(--amber); line-height: 1; position: relative; z-index: 1; min-width: 46px;
   }
   .stat-hero-body { position: relative; z-index: 1; flex: 1; min-width: 0; }
-  .stat-hero-label { font-size: 10.5px; color: #9A6A20; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+  .stat-hero-label { font-size: 10.5px; color: #000; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
   .stat-hero-sub { font-size: 12px; color: var(--mid); }
   .stat-hero-arrow { font-size: 17px; color: var(--amber); position: relative; z-index: 1; flex-shrink: 0; }
   .stats-row-secondary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -853,7 +853,7 @@
   .jrow:last-child { border-bottom: none; }
   .jdot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
   .jdot.done { background: var(--sage); }
-  .jdot.current { background: var(--amber); box-shadow: 0 0 0 3px rgba(200,147,60,0.2); }
+  .jdot.current { background: var(--amber); box-shadow: 0 0 0 3px var(--yl-lime); }
   .jdot.future { background: transparent; border: 2px solid var(--sage-light); }
   .jlabel { font-size: 12px; color: var(--mid); flex: 1; line-height: 1.3; }
   .jlabel.done { color: var(--light); }
@@ -875,13 +875,13 @@
   }
   .setup-hero-logo {
     font-family: 'Frank Ruhl Libre', serif;
-    font-size: 28px; font-weight: 300; color: #F5F1EB;
+    font-size: 28px; font-weight: 300; color: #fbfcfe;
     letter-spacing: 3px; margin-bottom: 10px;
   }
   .setup-hero-logo em { color: var(--amber-light); font-style: normal; }
   .setup-hero h2 {
     font-family: 'Frank Ruhl Libre', serif;
-    font-size: 22px; font-weight: 400; color: #F5F1EB; margin-bottom: 6px;
+    font-size: 22px; font-weight: 400; color: #fbfcfe; margin-bottom: 6px;
   }
   .setup-hero p { font-size: 13px; color: rgba(245,241,235,0.65); line-height: 1.6; }
 
@@ -990,7 +990,7 @@
   }
   .pf-vis-btn[data-vis="private"]   { background: rgba(0,0,0,0.04); color: #888; border-color: #ccc; }
   .pf-vis-btn[data-vis="community"] { background: rgba(78,122,75,0.1); color: var(--sage-dark); border-color: var(--sage-light); }
-  .pf-vis-btn[data-vis="public"]    { background: rgba(200,147,60,0.12); color: #9A6A20; border-color: var(--amber); }
+  .pf-vis-btn[data-vis="public"]    { background: var(--yl-lime); color: #000; border-color: var(--amber); }
   .pf-vis-label { font-size: 10px; color: var(--light); white-space: nowrap; }
   .pf-story-text { font-size: 13px; color: var(--mid); line-height: 1.8; white-space: pre-wrap; padding-top: 4px; }
 
@@ -1129,7 +1129,7 @@
 
   /* ADMIN NOTE TOAST */
   .admin-note-toast {
-    display: none; background: #FDF4E3; border: 1px solid var(--amber-light);
+    display: none; background: #fbfcfe; border: 1px solid var(--amber-light);
     border-radius: 12px; padding: 12px 14px; margin: 0 20px 12px;
     font-size: 13px; color: var(--mid); line-height: 1.5;
     border-right: 3px solid var(--amber);
@@ -1373,7 +1373,6 @@
     <div class="top-logo">יוצ<em>א</em>ים לאור</div>
     <div class="top-right">
       <a id="staff-return-btn" href="referrals.html" style="display:none;text-decoration:none;background:var(--sage-soft,rgba(139,168,136,0.15));color:var(--sage-dark);border-radius:16px;padding:6px 12px;font-size:12px;font-weight:700;white-space:nowrap">🛠 מסוף ניהול</a>
-      <div class="notif-btn">🔔<div class="notif-dot"></div></div>
       <button class="avatar-sm" onclick="switchTab('profile')">מ</button>
     </div>
   </div>
@@ -1402,11 +1401,11 @@
     </div>
 
     <div class="step-tracker" onclick="switchTab('steps')">
-      <div class="step-orb">4</div>
+      <div class="step-orb" id="st-orb">0</div>
       <div class="st-text">
         <div class="st-label">הצעד שלך כרגע</div>
-        <div class="st-title">לקיחת אחריות ותמיכה</div>
-        <div class="st-short">החלטנו לקחת אחריות על חיינו...</div>
+        <div class="st-title" id="st-title">צעד אפס</div>
+        <div class="st-short" id="st-short"></div>
       </div>
       <div class="st-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg></div>
     </div>
@@ -1695,6 +1694,7 @@
         <div class="modal-expand-body" id="m-expand-body"></div>
       </div>
       <button class="modal-share-btn" onclick="openShareFromModal()">✍️ שתפי מהצעד הזה</button>
+      <button class="modal-complete-btn" id="modal-choose-btn" onclick="chooseModalStep()" style="display:none">📍 זה הצעד שלי עכשיו</button>
       <button class="modal-complete-btn" id="modal-complete-btn" onclick="completeCurrentStep()" style="display:none">✅ סיימתי את הצעד הזה — מוכן/ה להתקדם</button>
       <button class="modal-close-btn" onclick="closeModal()">סגירה</button>
     </div>
@@ -1708,7 +1708,7 @@
 </div>
 
 <script>
-let CURRENT_STEP = 4;
+let CURRENT_STEP = 0;
 
 // ============ חיבור אמיתי לסופאבייס - התחברות, פיד, לייקים, תגובות ============
 let myPersonId = null;
@@ -1751,8 +1751,9 @@ async function afterCommunityAuth(){
   }else{
     userProfile.firstName = myPersonRow.display_name;
     applyGenderText();
-    CURRENT_STEP = myPersonRow.current_step || 4;
+    CURRENT_STEP = myPersonRow.current_step ?? 0;
     document.getElementById('screen-app').classList.add('active');
+    refreshStepUI();
     updateProfileDisplay();
     updateComposeAvatars();
     await loadFeed();
@@ -2307,7 +2308,7 @@ function editJournalEntry() {
 // ============ MEMBER PROFILE POPUP ============
 const MEMBERS_DATA = [
   { name:'רחל', initial:'ר', colors:'#B8664A,#8A3F2C', step:'5', isSponsor:false },
-  { name:'דניאל', initial:'ד', colors:'#C8933C,#9A6A20', step:'9', isSponsor:false },
+  { name:'דניאל', initial:'ד', colors:'#000,#000', step:'9', isSponsor:false },
   { name:'נועה 💚', initial:'נ', colors:'#8BA888,#3A6038', step:'12', isSponsor:true, stars:'★★★★★',
     groups:['👩 קבוצת נשים ירושלים','🤝 קבוצה מעורבת תל אביב'],
     reviews:[{s:'★★★★★',t:'נועה ידעה בדיוק מה אני צריכה לשמוע. מעולם לא הרגשתי לבד בתהליך.',n:'— רחל, צעד 6'},{s:'★★★★★',t:'הסבלנות שלה אין סוף. עזרה לי להתמודד עם הצעד הכי קשה.',n:'— שירה, צעד 9'}]
@@ -2400,7 +2401,7 @@ function openCurrentStepComplete() {
 }
 
 function showStepCompleteConfirm(stepNum) {
-  const stepName = steps[stepNum - 1]?.title || '';
+  const stepName = stepNum === 0 ? 'צעד אפס' : (steps[stepNum - 1]?.title || '');
   // reuse toast-style confirm overlay
   const overlay = document.createElement('div');
   overlay.id = 'step-confirm-overlay';
@@ -2410,7 +2411,7 @@ function showStepCompleteConfirm(stepNum) {
       <div style="font-size:40px;margin-bottom:12px">🌟</div>
       <h3 style="font-family:'Frank Ruhl Libre',serif;font-size:20px;color:var(--dark);margin-bottom:8px">סיימת את צעד ${stepNum}?</h3>
       <p style="font-size:13px;color:var(--light);margin-bottom:24px;line-height:1.6">"${stepName}"<br>זה צעד משמעותי במסע שלך 🌿</p>
-      <button onclick="confirmStepAdvance()" style="width:100%;background:linear-gradient(135deg,var(--amber),#C8933C);color:white;border:none;border-radius:12px;padding:14px;font-size:15px;font-family:'Heebo',sans-serif;font-weight:700;cursor:pointer;margin-bottom:10px">
+      <button onclick="confirmStepAdvance()" style="width:100%;background:#000;color:white;border:none;border-radius:12px;padding:14px;font-size:15px;font-family:'Heebo',sans-serif;font-weight:700;cursor:pointer;margin-bottom:10px">
         ✅ כן, עברתי לצעד ${stepNum + 1}!
       </button>
       <button onclick="document.getElementById('step-confirm-overlay').remove()" style="width:100%;background:transparent;color:var(--light);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:14px;font-family:'Heebo',sans-serif;cursor:pointer">
@@ -2423,20 +2424,39 @@ function showStepCompleteConfirm(stepNum) {
 async function confirmStepAdvance() {
   document.getElementById('step-confirm-overlay')?.remove();
   if (CURRENT_STEP >= 12) { showToast('🌟 סיימת את כל 13 הצעדים! מדהים!'); return; }
-  CURRENT_STEP++;
+  await setCurrentStep(CURRENT_STEP + 1);
+  showToast(`🌟 ברכות! עברת לצעד ${CURRENT_STEP} — ${steps[CURRENT_STEP-1]?.title || ''}`);
+}
+
+// "This is my step now" – any step, forwards or back (0 = step zero). Saved to the member's row.
+async function setCurrentStep(n) {
+  CURRENT_STEP = n;
   if (myPersonId) {
-    try{ await YL.api("/persons?id=eq."+myPersonId, {method:"PATCH", body: JSON.stringify({current_step: CURRENT_STEP})}); }
-    catch(e){ console.error('saving current_step failed', e); }
+    try{ await YL.api("/persons?id=eq."+myPersonId, {method:"PATCH", body: JSON.stringify({current_step: n})}); if(myPersonRow) myPersonRow.current_step = n; }
+    catch(e){ console.error('saving current_step failed', e); showToast('השמירה נכשלה, נסו שוב'); }
   }
-  // Update profile stat
-  const statEl = document.getElementById('stat-current-step');
-  if (statEl) statEl.textContent = CURRENT_STEP;
-  const heroSub = document.getElementById('stat-hero-step-title');
-  if (heroSub) heroSub.textContent = `${steps[CURRENT_STEP-1]?.title || ''} · לחץ/י לסימון השלמה`;
-  // Re-render steps list and journey
+  refreshStepUI();
+}
+async function chooseModalStep() {
+  const n = currentModalStep + 1;
+  closeModal();
+  await setCurrentStep(n);
+  showToast(n === 0 ? '📍 הצעד שלך עכשיו: צעד אפס' : `📍 הצעד שלך עכשיו: צעד ${n} — ${steps[n-1].title}`);
+}
+function refreshStepUI() {
+  const s = stepAt(CURRENT_STEP - 1);
+  const label = CURRENT_STEP === 0 ? 'צעד אפס' : s.title;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('stat-current-step', CURRENT_STEP);
+  set('stat-hero-step-title', `${label} · לחץ/י לסימון השלמה`);
+  set('st-orb', CURRENT_STEP);
+  set('st-title', label);
+  set('st-short', s.short || '');
+  chipStep = CURRENT_STEP - 1;
+  const chip = document.getElementById('stepChipBtn');
+  if (chip) chip.textContent = CURRENT_STEP === 0 ? '🌿 צעד אפס' : `🌿 צעד ${CURRENT_STEP} — ${s.title}`;
   renderSteps();
   renderJourney();
-  showToast(`🌟 ברכות! עברת לצעד ${CURRENT_STEP} — ${steps[CURRENT_STEP-1]?.title || ''}`);
 }
 
 // ============ BULLETIN BOARD ============
@@ -2548,6 +2568,8 @@ async function submitSetup() {
 
   document.getElementById('screen-setup').classList.remove('active');
   document.getElementById('screen-app').classList.add('active');
+  if (myPersonRow) CURRENT_STEP = myPersonRow.current_step ?? 0;
+  refreshStepUI();
   applyGenderText();
   updateProfileDisplay();
   updateComposeAvatars();
@@ -2654,7 +2676,7 @@ function submitComment(sendBtn) {
 
   const name = userProfile.firstName || t('משתתפת', 'משתתף', 'משתתף/ת');
   const initial = name.charAt(0);
-  const colors = ['linear-gradient(135deg,#8BA888,#4E7A4B)', 'linear-gradient(135deg,#C8933C,#9A6A20)'];
+  const colors = ['linear-gradient(135deg,#8BA888,#4E7A4B)', 'linear-gradient(135deg,#000,#000)'];
   const color = colors[0];
 
   const comment = document.createElement('div');
@@ -3117,6 +3139,8 @@ function openModal(i) {
   // show complete button only for current step
   const completeBtn = document.getElementById('modal-complete-btn');
   if (completeBtn) completeBtn.style.display = (i + 1 === CURRENT_STEP) ? 'block' : 'none';
+  const chooseBtn = document.getElementById('modal-choose-btn');
+  if (chooseBtn) chooseBtn.style.display = (i + 1 === CURRENT_STEP) ? 'none' : 'block';
   document.getElementById('modal-overlay').classList.add('open');
 }
 
@@ -3255,10 +3279,7 @@ function updateFeedDate() {
   try {
     hebrew = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', { day:'numeric', month:'long', year:'numeric' }).format(now);
   } catch (e) { hebrew = ''; }
-  const dayLabel = `יום ${userProfile.journeyDayOffset} במסע`;
-  feedDate.innerHTML = hebrew
-    ? `${gregorian} <span class="feed-date-hebrew">· ${hebrew}</span><br>${dayLabel}`
-    : `${gregorian} · ${dayLabel}`;
+  feedDate.innerHTML = hebrew ? `${gregorian} <span class="feed-date-hebrew">· ${hebrew}</span>` : gregorian;
 }
 updateFeedDate();
 
