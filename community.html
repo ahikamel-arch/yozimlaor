@@ -913,7 +913,7 @@
     cursor: pointer; background: var(--warm-white); transition: all 0.2s;
   }
   .gender-opt:hover { border-color: var(--sage); }
-  .gender-opt.selected { border-color: var(--sage-dark); background: rgba(78,122,75,0.06); }
+  .gender-opt.selected { border: 2px solid #000; background: #dfffd0; }
   .gender-opt .g-icon { font-size: 24px; margin-bottom: 6px; }
   .gender-opt .g-label { font-size: 13px; font-weight: 600; color: var(--dark); }
   .gender-opt .g-sublabel { font-size: 10px; color: var(--light); margin-top: 2px; }
@@ -1337,6 +1337,13 @@
       <label class="form-label" for="inp-fname">איך יקראו לך ברשת?</label>
       <input class="form-input" id="inp-fname" type="text" maxlength="30" placeholder="למשל: שירה, ד. או ציפור לילה" autocomplete="off" oninput="checkSetupForm()">
       <div style="font-size:12px;color:var(--mid);margin-top:6px">זה השם היחיד שחברי הקהילה יראו. אפשר כינוי.</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="inp-year">שנת לידה <span>(לא חובה – לא מוצגת לאף אחד ברשת)</span></label>
+      <select class="form-select" id="inp-year">
+        <option value="">בחר/י שנה</option>
+      </select>
     </div>
 
     <div class="form-group">
@@ -1915,9 +1922,11 @@ async function afterCommunityAuth(){
   }
   document.querySelectorAll('.screen.active').forEach(s=>s.classList.remove('active'));
   userProfile.gender = myPersonRow.address_form || '';
+  userProfile.birthYear = myPersonRow.birth_year ? String(myPersonRow.birth_year) : '';
   if(!myPersonRow.display_name || !myPersonRow.address_form){
     // first time (or from before the address was saved): name/nickname + how to address
     document.getElementById('inp-fname').value = myPersonRow.display_name || '';
+    document.getElementById('inp-year').value = userProfile.birthYear;
     if (userProfile.gender) selectGender(userProfile.gender);
     checkSetupForm();
     document.getElementById('screen-setup').classList.add('active');
@@ -2668,7 +2677,7 @@ function populateYears() {
   const sel = document.getElementById('inp-year');
   if (!sel) return; // birth year is no longer asked
   const currentYear = new Date().getFullYear();
-  for (let y = currentYear - 10; y >= 1930; y--) {
+  for (let y = currentYear - 18; y >= 1930; y--) { // the community is 18+
     const opt = document.createElement('option');
     opt.value = y; opt.textContent = y;
     sel.appendChild(opt);
@@ -2691,10 +2700,11 @@ function checkSetupForm() {
 async function submitSetup() {
   userProfile.firstName = document.getElementById('inp-fname').value.trim();
   userProfile.gender = selectedGender;
+  userProfile.birthYear = document.getElementById('inp-year').value;
   if(!userProfile.firstName || !userProfile.gender) return;
 
   if(myPersonId){
-    const patch = { display_name: userProfile.firstName, address_form: userProfile.gender };
+    const patch = { display_name: userProfile.firstName, address_form: userProfile.gender, birth_year: parseInt(userProfile.birthYear,10) || null };
     if(!myPersonRow || !myPersonRow.journey_started_at) patch.journey_started_at = new Date().toISOString(); // only the first time
     try{
       await YL.api("/persons?id=eq."+myPersonId,{method:"PATCH",body:JSON.stringify(patch)});
@@ -2769,6 +2779,7 @@ function saveExtProfile() {
 // Edit profile — go back to setup screen prefilled
 function openEditProfile() {
   document.getElementById('inp-fname').value = userProfile.firstName;
+  document.getElementById('inp-year').value = userProfile.birthYear || '';
   if (userProfile.gender) selectGender(userProfile.gender);
   checkSetupForm();
   document.getElementById('screen-app').classList.remove('active');
