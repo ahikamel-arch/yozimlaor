@@ -221,9 +221,10 @@
     if(!list.length){ $("storiesArea").innerHTML='<div class="empty">אין כאן כלום כרגע.</div>'; return; }
     $("storiesArea").innerHTML=list.map(r=>
       '<div class="inq-card story-card'+(r.status==="ממתין"?' is-wait':'')+'" data-id="'+esc(r.id)+'">'+
-        '<div class="inq-top"><div><span class="topic-badge">'+({story:"סיפור · מהשטח",quote:"משפט · מהשטח",portrait:"שורה עליי · חברים מספרים"}[r.kind]||"משפט")+'</span> <span class="st-badge st-'+esc(r.status)+'">'+esc(r.status)+'</span></div>'+
+        '<div class="inq-top"><div><span class="topic-badge">'+({story:"סיפור · מהשטח",quote:"משפט · מהשטח",portrait:"שורה עליי · חברים מספרים",article:"מאמר · ידע מניסיון חיים"}[r.kind]||"משפט")+'</span> <span class="st-badge st-'+esc(r.status)+'">'+esc(r.status)+'</span></div>'+
         '<span class="inq-meta">'+esc(fmtDate(r.created_at))+(r.reviewed_by?' · '+esc(r.reviewed_by):'')+'</span></div>'+
-        (r.kind==="story"?'<div class="field"><label>כותרת</label><input data-f="title" value="'+esc(r.title||"")+'"></div>':'')+
+        (r.kind==="article"?'<p style="font-size:13px;color:var(--ink-soft);margin:0 0 8px">מאמר לא עולה לאתר לבד: עוברים עליו יחד עם הכותב/ת, ואת הנוסח הסופי מעלים ידנית. '+(r.contact?'ליצירת קשר: <b dir="ltr">'+esc(r.contact)+'</b>':'לא השאירו פרטי קשר.')+'</p>':'')+
+        (r.kind==="story"||r.kind==="article"?'<div class="field"><label>כותרת</label><input data-f="title" value="'+esc(r.title||"")+'"></div>':'')+
         '<div class="field"><label>הטקסט (אפשר לתקן לפני אישור, למשל להסיר פרט מזהה)</label><textarea class="story-text" data-f="body">'+esc(r.body||"")+'</textarea></div>'+
         (r.kind==="portrait"
           ? '<div class="field"><label>שם או כינוי (ריק = בלי שם)</label><input data-f="author" value="'+esc(r.author||"")+'"></div>'+
@@ -235,8 +236,8 @@
             '<p style="font-size:13px;color:var(--ink-soft);margin:4px 0 0">באתר יופיע: <b>'+esc(portraitLine(r))+'</b> · הגיל מחושב לבד משנת הלידה. כדאי לוודא שהשילוב של גיל, מקום והטקסט לא מזהה מישהו ביישוב קטן.</p>'
           : '<div class="field"><label>חתימה כפי שתופיע באתר</label><input data-f="author" value="'+esc(r.author||"")+'"></div>')+
         '<div class="inq-actions">'+
-          (r.status!=="אושר"?'<button class="btn" data-s="אושר" style="width:auto;padding:8px 20px">✓ אישור ופרסום</button>':'<button class="btn-line" data-s="אושר" style="width:auto;padding:8px 20px">שמירת התיקונים</button>')+
-          (r.status!=="נדחה"?'<button class="btn-ghost" data-s="נדחה">'+(r.status==="אושר"?"הורדה מהאתר":"לא לפרסם")+'</button>':'')+
+          (r.kind==="article"?(r.status!=="אושר"?'<button class="btn" data-s="אושר" style="width:auto;padding:8px 20px">✓ טופל</button>':''):r.status!=="אושר"?'<button class="btn" data-s="אושר" style="width:auto;padding:8px 20px">✓ אישור ופרסום</button>':'<button class="btn-line" data-s="אושר" style="width:auto;padding:8px 20px">שמירת התיקונים</button>')+
+          (r.status!=="נדחה"?'<button class="btn-ghost" data-s="נדחה">'+(r.kind==="article"?"לא מתאים":r.status==="אושר"?"הורדה מהאתר":"לא לפרסם")+'</button>':'')+
           (r.status!=="ממתין"?'<button class="btn-ghost" data-s="ממתין">החזרה להמתנה</button>':'')+
           '<button class="del" data-del title="מחיקה">🗑</button>'+
         '</div>'+
