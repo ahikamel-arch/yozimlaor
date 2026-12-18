@@ -942,6 +942,24 @@
   .post-reports { background:#fff3f3; border:1px solid #c00; border-radius:10px; padding:8px 12px; margin:8px 0; font-size:13px; color:#900; }
   .post-reports ul { margin:4px 0 0; padding-inline-start:18px; }
   .tasks-note { background:#fbfcfe; border:1px solid #e3e3e3; border-radius:12px; padding:10px 12px; font-size:13px; line-height:1.6; color:#2b2b2b; margin-bottom:12px; }
+  .welcome-ov { position:fixed; inset:0; z-index:500; background:#fbfcfe; overflow:auto; display:flex; justify-content:center; }
+  .welcome-box { width:100%; max-width:560px; padding:36px 24px 40px; direction:rtl; }
+  .welcome-dots { display:flex; gap:6px; justify-content:center; margin-bottom:24px; }
+  .welcome-dots span { width:28px; height:4px; background:#d6d6d6; border-radius:2px; }
+  .welcome-dots span.on { background:#000; }
+  .welcome-box h2 { font-size:26px; margin:0 0 10px; }
+  .welcome-box h3 { font-size:22px; margin:0 0 10px; }
+  .welcome-lead { font-size:16px; line-height:1.6; margin:0 0 20px; }
+  .welcome-list { margin:0 0 28px; display:grid; gap:10px; }
+  .welcome-list div { border:1px solid #2b2b2b; padding:12px 14px; background:#fff; }
+  .welcome-list div:nth-child(1) { background:var(--yl-green); }
+  .welcome-list div:nth-child(2) { background:var(--yl-lavender); }
+  .welcome-list div:nth-child(3) { background:var(--yl-lime); }
+  .welcome-list dt { font-weight:700; font-size:16px; margin-bottom:2px; }
+  .welcome-list dd { margin:0; font-size:14px; line-height:1.55; }
+  .welcome-box .rules-body { max-height:none; }
+  .welcome-select { width:100%; border:1px solid #000; border-radius:999px; padding:12px 14px; font:inherit; font-size:15px; background:#fff; margin-bottom:24px; }
+  .welcome-go { width:100%; background:#000; color:#fff; border:0; border-radius:999px; padding:14px; font-size:16px; font-weight:700; cursor:pointer; }
   .steps-count { margin-top:8px; font-weight:700; color:#000; }
   .my-writing-btn { display:block; width:100%; text-align:right; background:#fff; border:1px solid #000; border-radius:16px; padding:16px 18px; margin-bottom:14px; font-size:16px; font-weight:700; color:#000; cursor:pointer; }
   .my-writing-btn span { display:block; font-size:12px; font-weight:400; color:var(--mid); margin-top:4px; }
@@ -2287,8 +2305,60 @@ function showRules(readOnly, mustAccept) {
       : '<button class="share-sheet-go" id="rules-ok">מקובל עליי, אפשר לשתף</button><button class="share-sheet-cancel" data-close>לא עכשיו</button>') + '</div>');
   return ov;
 }
-// First time in the network: the rules come up by themselves, and stay until accepted (once).
-function rulesOnEntry() {
+// ===== First time in the network: 3 short screens – what's here, the rules, where to start =====
+function rulesOnEntry() { // (name kept: it's called after sign-in and after the setup screen)
+  if (!myPersonRow || myPersonRow.community_rules_accepted_at || document.getElementById('yl-welcome')) return;
+  const name = YL.esc(userProfile.firstName || myPersonRow.display_name || '');
+  const ov = document.createElement('div');
+  ov.id = 'yl-welcome'; ov.className = 'welcome-ov';
+  const stepsOptions = ['<option value="0">צעד אפס – ' + YL.esc(STEP_ZERO.short) + '</option>']
+    .concat(steps.map((st, i) => '<option value="'+(i+1)+'">צעד '+(i+1)+' – '+YL.esc(st.title)+'</option>')).join('');
+  ov.innerHTML = `
+    <div class="welcome-box">
+      <div class="welcome-dots"><span class="on"></span><span></span><span></span></div>
+      <section data-w="1">
+        <h2>${t('ברוכה הבאה','ברוך הבא','ברוכים הבאים')}${name ? ', ' + name : ''}</h2>
+        <p class="welcome-lead">כאן עובדים על 13 הצעדים – כל אחד בקצב שלו, ולא לבד.</p>
+        <dl class="welcome-list">
+          <div><dt>הצעדים</dt><dd>בכל צעד יש הסבר קצר ושאלות לכתיבה. מה ${t('שתכתבי','שתכתוב','שתכתבו')} נשמר ב"הכתיבה שלי", ורק ${t('את רואה','אתה רואה','את/ה רואה')} אותו.</dd></div>
+          <div><dt>שיתופים</dt><dd>כשרוצים, משתפים את הקהילה וקוראים מה אחרים כתבו.</dd></div>
+          <div><dt>אני</dt><dd>הצעד ${t('שלך','שלך','שלך')}, הכתיבה ${t('שלך','שלך','שלך')}, וקבוצות פנים אל פנים.</dd></div>
+        </dl>
+        <button class="welcome-go" data-next="2">המשך</button>
+      </section>
+      <section data-w="2" hidden>
+        ${COMMUNITY_RULES_HTML}
+        <button class="welcome-go" data-next="3">קראתי, מקובל עליי</button>
+      </section>
+      <section data-w="3" hidden>
+        <h2>מאיפה להתחיל?</h2>
+        <p class="welcome-lead">${t('בחרי','בחר','בחרו')} את הצעד שמרגיש נכון עכשיו. אפשר לשנות בכל רגע. ${t('לא בטוחה','לא בטוח','לא בטוחים')}? צעד אפס הוא התחלה טובה.</p>
+        <select id="welcome-step" class="welcome-select">${stepsOptions}</select>
+        <button class="welcome-go" id="welcome-start">בואו נתחיל</button>
+      </section>
+    </div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('#welcome-step').value = String(CURRENT_STEP || 0);
+  const show = n => {
+    ov.querySelectorAll('section').forEach(sec => sec.hidden = sec.dataset.w !== String(n));
+    ov.querySelectorAll('.welcome-dots span').forEach((d, k) => d.classList.toggle('on', k < n));
+    ov.querySelector('.welcome-box').scrollTop = 0;
+  };
+  ov.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => show(+b.dataset.next)));
+  ov.querySelector('#welcome-start').addEventListener('click', async e => {
+    e.currentTarget.disabled = true;
+    const n = parseInt(ov.querySelector('#welcome-step').value, 10) || 0;
+    const at = new Date().toISOString();
+    try { if (myPersonId) await YL.api("/persons?id=eq."+myPersonId, {method:"PATCH", body: JSON.stringify({community_rules_accepted_at: at})}); } catch(err) { console.error(err); }
+    myPersonRow.community_rules_accepted_at = at;
+    await setCurrentStep(n);
+    window.__ylLastClose = Date.now();
+    ov.remove();
+    switchTab('steps');
+    openModal(n - 1); // straight into their step: its text, and the questions
+  });
+}
+function rulesOnEntryOld() {
   if (!myPersonRow || myPersonRow.community_rules_accepted_at || document.getElementById('yl-sheet')) return;
   const ov = showRules(false, true);
   const sheetOv = ov;
