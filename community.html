@@ -2311,11 +2311,9 @@ function rulesOnEntry() { // (name kept: it's called after sign-in and after the
   const name = YL.esc(userProfile.firstName || myPersonRow.display_name || '');
   const ov = document.createElement('div');
   ov.id = 'yl-welcome'; ov.className = 'welcome-ov';
-  const stepsOptions = ['<option value="0">צעד אפס – ' + YL.esc(STEP_ZERO.short) + '</option>']
-    .concat(steps.map((st, i) => '<option value="'+(i+1)+'">צעד '+(i+1)+' – '+YL.esc(st.title)+'</option>')).join('');
   ov.innerHTML = `
     <div class="welcome-box">
-      <div class="welcome-dots"><span class="on"></span><span></span><span></span></div>
+      <div class="welcome-dots"><span class="on"></span><span></span></div>
       <section data-w="1">
         <h2>${t('ברוכה הבאה','ברוך הבא','ברוכים הבאים')}${name ? ', ' + name : ''}</h2>
         <p class="welcome-lead">כאן עובדים על 13 הצעדים – כל אחד בקצב שלו, ולא לבד.</p>
@@ -2328,17 +2326,10 @@ function rulesOnEntry() { // (name kept: it's called after sign-in and after the
       </section>
       <section data-w="2" hidden>
         ${COMMUNITY_RULES_HTML}
-        <button class="welcome-go" data-next="3">קראתי, מקובל עליי</button>
-      </section>
-      <section data-w="3" hidden>
-        <h2>מאיפה להתחיל?</h2>
-        <p class="welcome-lead">${t('בחרי','בחר','בחרו')} את הצעד שמרגיש נכון עכשיו. אפשר לשנות בכל רגע. ${t('לא בטוחה','לא בטוח','לא בטוחים')}? צעד אפס הוא התחלה טובה.</p>
-        <select id="welcome-step" class="welcome-select">${stepsOptions}</select>
-        <button class="welcome-go" id="welcome-start">בואו נתחיל</button>
+        <button class="welcome-go" id="welcome-start">קראתי, מקובל עליי</button>
       </section>
     </div>`;
   document.body.appendChild(ov);
-  ov.querySelector('#welcome-step').value = String(CURRENT_STEP || 0);
   const show = n => {
     ov.querySelectorAll('section').forEach(sec => sec.hidden = sec.dataset.w !== String(n));
     ov.querySelectorAll('.welcome-dots span').forEach((d, k) => d.classList.toggle('on', k < n));
@@ -2347,15 +2338,13 @@ function rulesOnEntry() { // (name kept: it's called after sign-in and after the
   ov.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => show(+b.dataset.next)));
   ov.querySelector('#welcome-start').addEventListener('click', async e => {
     e.currentTarget.disabled = true;
-    const n = parseInt(ov.querySelector('#welcome-step').value, 10) || 0;
     const at = new Date().toISOString();
     try { if (myPersonId) await YL.api("/persons?id=eq."+myPersonId, {method:"PATCH", body: JSON.stringify({community_rules_accepted_at: at})}); } catch(err) { console.error(err); }
     myPersonRow.community_rules_accepted_at = at;
-    await setCurrentStep(n);
     window.__ylLastClose = Date.now();
     ov.remove();
-    switchTab('steps');
-    openModal(n - 1); // straight into their step: its text, and the questions
+    switchTab('steps'); // first the whole map of the steps
+    window.scrollTo(0, 0);
   });
 }
 function rulesOnEntryOld() {
