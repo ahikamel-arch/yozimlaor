@@ -156,3 +156,40 @@ body{background:var(--cream);color:#000}
 .modal-expand{border:0!important;background:none!important}
 .modal-expand-toggle{width:100%;justify-content:center!important;border:1px solid #000!important;border-radius:999px!important;background:var(--yl-lavender)!important;
   color:#000!important;font-weight:700!important;font-size:15px!important;padding:12px!important;margin-bottom:12px}
+
+/* ═══ the app's own atmosphere (so it doesn't read as part of the website) ═══
+   warm "paper" instead of the site's white, a deep plum bar on top, notebook lines where you write.
+   Same fonts, logo and pastel squares as the site. */
+:root{ --paper:#f6f1e7; --plum:#2e2540; --plum-2:#3b3152; }
+body,#screen-app{background:var(--paper)!important}
+@media (min-width:760px){ body{background:#ece5d6!important} }
+.app-head,.app-head .top-nav,.app-head .top-bar{background:var(--plum)!important;border-color:var(--plum)!important;box-shadow:none!important}
+.app-head .top-logo{filter:invert(1)}
+.app-head .nav-btn{color:rgba(255,255,255,.62)!important;background:none!important}
+.app-head .nav-btn.active{color:#fff!important}
+.app-head .nav-btn.active::after{background:var(--yl-green)!important}
+.app-head .avatar-sm{background:var(--yl-pink)!important;border-color:#fff!important}
+.app-head .top-bar{border-bottom:1px solid var(--plum-2)!important}
+/* writing areas: notebook paper */
+.journal-textarea,.task-textarea,.compose-ta{
+  background-color:#fffdf8!important;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 29px,#e6dcc8 29px,#e6dcc8 30px)!important;
+  background-attachment:local!important;line-height:30px!important;padding-top:6px!important}
+/* the white cards sit on the paper */
+.step-row,.post,.jcard,.stat-box,.profile-card{background:#fff}
+
+/* logged-out landing + welcome: paper, no blobs */
+#screen-landing,#screen-welcome{background:var(--paper)!important}
+#screen-landing::before,#screen-landing::after{display:none!important}
+/* while a saved sign-in is being checked: only the logo (no flash of the sign-in screen) */
+.yl-boot #screen-landing > :not(.landing-logo){visibility:hidden}
+
+/* welcome screen */
+#screen-welcome{align-items:center;justify-content:center;text-align:center;padding:48px 28px;min-height:100vh;border-top:10px solid var(--plum)}
+#screen-welcome .wl-inner{max-width:420px;width:100%}
+.wl-logo{margin-bottom:34px!important}
+.wl-hello{font-family:var(--f-head)!important;font-weight:700;font-size:30px;line-height:1.25;margin-bottom:10px}
+.wl-step{font-size:15px;color:#4a4a4a;margin-bottom:22px}
+.wl-quote{margin:0 0 34px;padding:18px 20px;background:var(--yl-pink);border-right:4px solid var(--plum);text-align:right;
+  font-size:16px;line-height:1.75;color:#000}
+.wl-go{min-width:200px}

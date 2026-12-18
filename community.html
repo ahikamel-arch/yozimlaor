@@ -972,6 +972,8 @@
   .journal-compose-btns .pub-switch { width:100%; }
   .journal-compose-btns .pub-hint { margin:0 0 6px; }
   .journal-date-label { white-space:nowrap; }
+  .journal-compose-top { gap:10px; }
+  .journal-compose-top .journal-step-sel { flex:1 1 auto; min-width:0; max-width:100%; }
   .task-save-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:8px; }
   .task-save-row .task-save-btn, .task-save-row .task-cancel-btn { float:none !important; margin:0 !important; }
   .task-save-row .pub-switch { margin-inline-end:auto; }
@@ -1337,6 +1339,7 @@
 </style>
 <script src="shared/core.js"></script>
 <link rel="stylesheet" href="shared/community-theme.css">
+<script>try{var _s=JSON.parse(localStorage.getItem("yl-session")||"null");if(_s&&_s.access_token)document.documentElement.classList.add("yl-boot")}catch(e){}</script>
 </head>
 <body>
 
@@ -1356,6 +1359,17 @@
   <button class="btn-enter" onclick="showCommunityLogin()">כניסה לקהילה</button>
   <div class="landing-join">הרשת פתוחה לחברות ולחברי הקהילה שהכרנו.<br>עוד לא בקהילה? <a href="https://www.yozimlaor.org.il/?join=network#join-activity">להצטרפות ←</a></div>
   <div class="landing-safety">אנונימיות מלאה. שמך האמיתי לא נדרש. התוכן נגיש לחברי הקהילה בלבד.</div>
+</div>
+
+<!-- WELCOME (every time a signed-in member opens the app): a quiet threshold, then "כניסה" -->
+<div id="screen-welcome" class="screen">
+  <div class="wl-inner">
+    <div class="landing-logo wl-logo">יוצאים לאור</div>
+    <div class="wl-hello" id="wl-hello"></div>
+    <div class="wl-step" id="wl-step"></div>
+    <blockquote class="wl-quote" id="wl-quote"></blockquote>
+    <button class="btn-enter wl-go" type="button" onclick="enterFromWelcome()">כניסה</button>
+  </div>
 </div>
 
 <!-- LOGIN SCREEN -->
@@ -1790,7 +1804,7 @@ function showCommunityLogin(){
   document.getElementById('screen-login').classList.add('active');
 }
 
-async function afterCommunityAuth(){
+async function afterCommunityAuth(fromBoot){
   const user = await YL.getUser();
   const rows = await YL.api("/persons?community_auth_user_id=eq."+user.id+"&select=*");
   if(!rows || !rows.length) throw new Error("החשבון הזה לא מקושר לקהילה - יש לפנות לעמותה");
@@ -1823,10 +1837,11 @@ async function afterCommunityAuth(){
     userProfile.firstName = myPersonRow.display_name;
     applyGenderText();
     CURRENT_STEP = myPersonRow.current_step ?? 0;
-    document.getElementById('screen-app').classList.add('active');
+    if(fromBoot) showWelcome();
+    else document.getElementById('screen-app').classList.add('active');
     refreshStepUI();
     loadTaskAnswers();
-    rulesOnEntry();
+    if(!fromBoot) rulesOnEntry();
     updateProfileDisplay();
     updateComposeAvatars();
     await loadFeed();
@@ -1904,6 +1919,7 @@ async function submitSetPassword(){
       await YL.setSessionFromTokens(at, rt);
       document.querySelectorAll('.screen.active').forEach(s=>s.classList.remove('active'));
       document.getElementById('screen-setpass').classList.add('active');
+      document.documentElement.classList.remove('yl-boot');
       return;
     }
   }
@@ -1911,10 +1927,31 @@ async function submitSetPassword(){
   if(YL.isLoggedIn()){
     try{
       const ok = await YL.refreshSession();
-      if(ok){ await afterCommunityAuth(); return; }
+      if(ok){ await afterCommunityAuth(true); document.documentElement.classList.remove('yl-boot'); return; }
     }catch(e){}
   }
+  document.documentElement.classList.remove('yl-boot');
 })();
+
+function showWelcome(){
+  const h = new Date().getHours();
+  const hello = h>=5&&h<12 ? 'בוקר טוב' : h>=12&&h<17 ? 'צהריים טובים' : h>=17&&h<22 ? 'ערב טוב' : 'לילה טוב';
+  const name = userProfile.firstName || (myPersonRow && myPersonRow.display_name) || '';
+  document.getElementById('wl-hello').textContent = hello + (name ? ', ' + name : '');
+  const st = stepAt(CURRENT_STEP - 1);
+  document.getElementById('wl-step').textContent = (CURRENT_STEP ? 'הצעד שלך: ' + CURRENT_STEP + ' · ' : '') + st.title + (CURRENT_STEP ? '' : ' · ' + st.short);
+  const q = document.getElementById('wl-quote');
+  q.textContent = st.quote ? '"' + st.quote.replace(/\n/g,' ') + '"' : '';
+  q.style.display = st.quote ? '' : 'none';
+  document.querySelectorAll('.screen.active').forEach(x=>x.classList.remove('active'));
+  document.getElementById('screen-welcome').classList.add('active');
+}
+function enterFromWelcome(){
+  document.getElementById('screen-welcome').classList.remove('active');
+  document.getElementById('screen-app').classList.add('active');
+  window.scrollTo(0,0);
+  rulesOnEntry();
+}
 
 function timeAgo(iso){
   const diff = Date.now()-new Date(iso).getTime();
