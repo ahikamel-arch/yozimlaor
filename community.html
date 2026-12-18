@@ -923,6 +923,7 @@
   .share-sheet-btns { display:flex; gap:10px; }
   .share-sheet-go { flex:1; background:#000; color:#fff; border:0; border-radius:999px; padding:12px; font-size:15px; font-weight:700; cursor:pointer; }
   .share-sheet-cancel { background:#fff; border:1px solid #000; border-radius:999px; padding:12px 20px; font-size:15px; cursor:pointer; }
+  .admin-del-btn { background:#fff; border:1px solid #c00; color:#c00; border-radius:999px; padding:2px 8px; font-size:13px; cursor:pointer; margin-inline-start:6px; }
   .steps-count { margin-top:8px; font-weight:700; color:#000; }
   .my-writing-btn { display:block; width:100%; text-align:right; background:#fff; border:1px solid #000; border-radius:16px; padding:16px 18px; margin-bottom:14px; font-size:16px; font-weight:700; color:#000; cursor:pointer; }
   .my-writing-btn span { display:block; font-size:12px; font-weight:400; color:var(--mid); margin-top:4px; }
@@ -1562,18 +1563,13 @@
         <button class="profile-edit-btn" style="width:100%" onclick="openEditProfile()">✏️ שם או כינוי, גיל ולשון</button>
       </div>
 
-      <div style="padding:0 20px;margin-bottom:16px">
-        <button class="profile-edit-btn" style="width:100%" onclick="YL.showMyCalendarLink()">
-          📅 קישור ליומן האישי שלי (לקבוצה שלי)
-        </button>
-      </div>
 
-      <div class="admin-toggle-row" onclick="toggleAdminMode()">
+      <div class="admin-toggle-row" id="admin-toggle-row" style="display:none" onclick="toggleAdminMode()">
         <div class="atr-left">
           <div class="atr-icon">🛡️</div>
           <div>
             <div class="atr-label">מצב מנהל</div>
-            <div class="atr-sub">מאפשר מחיקה והערות על כל הפוסטים</div>
+            <div class="atr-sub">מאפשר למחוק כל שיתוף בקהילה (לא רק שלך)</div>
           </div>
         </div>
         <div class="toggle-switch" id="admin-toggle"><div class="toggle-knob"></div></div>
@@ -1590,7 +1586,7 @@
         </div>
         <div class="stats-row-secondary">
           <div class="stat"><div class="stat-n" id="stat-my-posts">0</div><div class="stat-l" id="stat-shares-label">שיתופים שכתבתי</div></div>
-          <div class="stat"><div class="stat-n" id="stat-my-hugs">0</div><div class="stat-l">תגובות שקיבלתי</div></div>
+          <div class="stat"><div class="stat-n" id="stat-my-hugs">0</div><div class="stat-l">🤗 תגובות שקיבלתי על שיתופים</div></div>
         </div>
       </div>
 
@@ -1775,6 +1771,8 @@ async function checkStaffReturnButton(){
     const user = await YL.getUser();
     const roles = await YL.api("/staff_roles?auth_user_id=eq."+user.id+"&select=role");
     if(roles && roles.length) document.getElementById('staff-return-btn').style.display='inline-block';
+    // "מצב מנהל" only for system admins (the database allows deleting others' posts only to them)
+    if(roles && roles.some(r=>r.role==='מנהל/ת מערכת')) document.getElementById('admin-toggle-row').style.display='';
   }catch(e){}
 }
 
@@ -1938,6 +1936,7 @@ function renderPostEl(p){
       '<div class="pi"><h4>'+name+' ✨</h4>'+(p.step_number!=null?'<div class="post-pill">🌿 '+(p.step_number===0?'צעד אפס':'צעד '+p.step_number)+'</div>':'')+'</div>'+
       (p.visibility==='private'?'<span class="post-vis-badge private">🔒 פרטי</span>':'')+
       '<span class="post-time">'+timeAgo(p.created_at)+'</span>'+
+      (!isSelf?'<button class="admin-del-btn admin-only" style="display:'+(isAdminMode?'':'none')+'" onclick="adminDeleteRealPost(\''+p.id+'\')" title="מחיקה (מנהל)">🗑</button>':'')+
       (isSelf?'<button class="post-menu-btn" onclick="togglePostMenu(this)">⋯</button><div class="post-dropdown"><button class="dd-item danger" onclick="deleteRealPost(\''+p.id+'\')"><span class="dd-icon">🗑️</span>מחיקת הפוסט שלי</button></div>':'')+
     '</div>'+
     '<div class="post-body"></div>'+
@@ -3045,6 +3044,17 @@ function adminDeletePost(btn) {
   post.style.transition = 'opacity 0.3s';
   post.style.opacity = '0';
   setTimeout(() => { post.remove(); recheckEmpty(); }, 300);
+}
+
+async function adminDeleteRealPost(postId) {
+  if (!confirm('למחוק את השיתוף הזה מהקהילה? (פעולת מנהל, לא ניתן לשחזר)')) return;
+  try{
+    await YL.api("/community_posts?id=eq."+postId, {method:"DELETE"});
+    const el = document.querySelector('.post[data-post-id="'+postId+'"]');
+    if (el) el.remove();
+    recheckEmpty();
+    showToast('השיתוף נמחק');
+  }catch(e){ showToast('המחיקה נכשלה'); }
 }
 
 function recheckEmpty() {
