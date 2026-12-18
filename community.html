@@ -1771,6 +1771,7 @@ async function afterCommunityAuth(){
     document.getElementById('screen-app').classList.add('active');
     refreshStepUI();
     loadTaskAnswers();
+    rulesOnEntry();
     updateProfileDisplay();
     updateComposeAvatars();
     await loadFeed();
@@ -2269,10 +2270,28 @@ const COMMUNITY_RULES_HTML = `
     <p>שיתוף שעובר על הכללים עלול להימחק. במקרה כזה יישלח אליך מייל עם הסיבה ועם הטקסט שכתבת, והטקסט יישמר גם ב'הכתיבה שלי' – כך שאפשר לתקן ולשתף מחדש.</p>
     <p>נתקלת בשיתוף שעובר על הכללים? אפשר לדווח עליו דרך ⋯ שליד השיתוף.</p>
   </div>`;
-function showRules(readOnly) {
+function showRules(readOnly, mustAccept) {
   const ov = ylSheet(COMMUNITY_RULES_HTML + '<div class="share-sheet-btns">' +
-    (readOnly ? '<button class="share-sheet-go" data-close>סגירה</button>' : '<button class="share-sheet-go" id="rules-ok">מקובל עליי, אפשר לשתף</button><button class="share-sheet-cancel" data-close>לא עכשיו</button>') + '</div>');
+    (readOnly ? '<button class="share-sheet-go" data-close>סגירה</button>'
+      : mustAccept ? '<button class="share-sheet-go" id="rules-ok">קראתי, מקובל עליי</button>'
+      : '<button class="share-sheet-go" id="rules-ok">מקובל עליי, אפשר לשתף</button><button class="share-sheet-cancel" data-close>לא עכשיו</button>') + '</div>');
   return ov;
+}
+// First time in the network: the rules come up by themselves, and stay until accepted (once).
+function rulesOnEntry() {
+  if (!myPersonRow || myPersonRow.community_rules_accepted_at || document.getElementById('yl-sheet')) return;
+  const ov = showRules(false, true);
+  const sheetOv = ov;
+  sheetOv.onclick = null;
+  const clone = sheetOv.cloneNode(true); // drop the "tap outside closes" listener
+  clone.close = sheetOv.close;
+  sheetOv.replaceWith(clone);
+  clone.querySelector('#rules-ok').addEventListener('click', async e => {
+    const at = new Date().toISOString();
+    try { if (myPersonId) await YL.api("/persons?id=eq."+myPersonId, {method:"PATCH", body: JSON.stringify({community_rules_accepted_at: at})}); } catch(err) { console.error(err); }
+    myPersonRow.community_rules_accepted_at = at;
+    window.__ylLastClose = Date.now(); e.preventDefault(); clone.style.pointerEvents = 'none'; clone.style.opacity = '0'; setTimeout(() => clone.remove(), 400);
+  });
 }
 // Runs `then` right away if the rules were already accepted; otherwise shows them first.
 function withRules(then) {
@@ -2698,6 +2717,7 @@ async function submitSetup() {
   if (myPersonRow) CURRENT_STEP = myPersonRow.current_step ?? 0;
   refreshStepUI();
   loadTaskAnswers();
+  rulesOnEntry();
   applyGenderText();
   updateProfileDisplay();
   updateComposeAvatars();
