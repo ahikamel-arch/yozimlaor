@@ -2600,7 +2600,7 @@ function refreshStepUI() {
   set('st-title', label);
   set('st-short', s.short || '');
   chipStep = CURRENT_STEP - 1;
-  setComposeStep(CURRENT_STEP);
+  if (activeFilter === null) setComposeStep(null);
   renderSteps();
   renderJourney();
 }
@@ -3121,7 +3121,7 @@ function renderTasks(stepIndex) {
           <button class="task-cancel-btn" onclick="closeTaskAnswer('${key}')">ביטול</button>
           <button class="task-save-btn" onclick="saveTaskAnswer('${key}',this)">שמירה</button>
           <div style="clear:both"></div>
-          <div class="task-saved-note ${hasAnswer ? 'show' : ''}" id="tsn-${key}">תשובה שמורה</div>
+          <div class="task-saved-note ${hasAnswer ? 'show' : ''}" id="tsn-${key}">נשמר ב'הכתיבה שלי' – רק ${t('את רואה','אתה רואה','את/ה רואה')} את זה. <a href="#" onclick="event.preventDefault();closeModal();switchTab('journal')">לפתיחת הכתיבה שלי</a></div>
         </div>
       </div>`;
   }).join('');
@@ -3158,6 +3158,7 @@ async function saveTaskAnswer(key, btn) {
   }catch(e){ console.error('saveTaskAnswer failed', e); btn.disabled = false; showToast('השמירה נכשלה – התשובה עדיין כתובה כאן, נסו שוב'); return; }
   btn.disabled = false;
   document.getElementById('tsn-' + key).classList.add('show');
+  showToast('נשמר ב\'הכתיבה שלי\'');
   const writeBtn = wrap.closest('.task-item').querySelector('.task-write-btn');
   if (text) { writeBtn.textContent = 'תשובתי'; writeBtn.classList.add('has-answer'); }
   else { writeBtn.textContent = '' + t('כתבי תשובה','כתוב תשובה','כתוב/י תשובה'); writeBtn.classList.remove('has-answer'); }
@@ -3452,7 +3453,7 @@ function filterPosts(stepNum, btnEl) {
   });
   const empty = document.getElementById('empty-state');
   visible === 0 ? empty.classList.add('visible') : empty.classList.remove('visible');
-  setComposeStep(stepNum === null ? CURRENT_STEP : stepNum); // looking at step N -> a new share goes to step N
+  setComposeStep(stepNum); // looking at step N -> a new share goes to step N; "all" -> no specific step
   document.getElementById('tab-feed').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -3579,6 +3580,7 @@ function setComposeStep(n) {
   if (!sel.options.length) {
     sel.innerHTML = '<option value="">ללא צעד ספציפי</option><option value="0">צעד אפס</option>' + steps.map((st, i) => '<option value="'+(i+1)+'">צעד '+(i+1)+' – '+YL.esc(st.title)+'</option>').join('');
   }
+  if (n === null || n === undefined) { sel.value = ''; chipStep = null; return; }
   sel.value = String(n);
   chipStep = n - 1;
 }

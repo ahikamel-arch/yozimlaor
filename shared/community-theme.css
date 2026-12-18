@@ -140,3 +140,15 @@ body{background:var(--cream);color:#000}
   .three-p,.steps-intro,.sh{padding-inline:28px!important}
 }
 .profile-edit-btn{border-radius:999px!important;border:1px solid #000!important;background:#fff!important;color:#000!important}
+
+/* scrollbars you can actually grab (computer) – the page and the windows */
+@media (min-width:760px){
+  html{scrollbar-width:auto;scrollbar-color:#2b2b2b var(--yl-lavender)}
+  ::-webkit-scrollbar{width:14px;height:14px}
+  ::-webkit-scrollbar-track{background:var(--yl-lavender)}
+  ::-webkit-scrollbar-thumb{background:#2b2b2b;border-radius:999px;border:3px solid var(--yl-lavender)}
+  .sheet,.share-sheet,.journal-view-sheet,.rules-body,.share-sheet-text{scrollbar-width:auto;scrollbar-color:#2b2b2b #eef0f7}
+  .sheet::-webkit-scrollbar-track,.share-sheet::-webkit-scrollbar-track,.journal-view-sheet::-webkit-scrollbar-track,.rules-body::-webkit-scrollbar-track{background:#eef0f7}
+  .sheet::-webkit-scrollbar-thumb,.share-sheet::-webkit-scrollbar-thumb,.journal-view-sheet::-webkit-scrollbar-thumb,.rules-body::-webkit-scrollbar-thumb{border-color:#eef0f7}
+}
+.task-saved-note a{color:#000;font-weight:700;text-decoration:underline}
