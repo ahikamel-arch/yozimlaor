@@ -3210,7 +3210,7 @@ function openModal(i) {
   document.getElementById('modal-overlay').classList.add('open');
 }
 
-function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+function closeModal() { window.__ylLastClose = Date.now(); document.getElementById('modal-overlay').classList.remove('open'); }
 function handleOvClick(e) { if (e.target.id === 'modal-overlay') closeModal(); }
 
 function openShareFromModal() {
