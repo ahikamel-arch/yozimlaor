@@ -924,6 +924,16 @@
   .share-sheet-go { flex:1; background:#000; color:#fff; border:0; border-radius:999px; padding:12px; font-size:15px; font-weight:700; cursor:pointer; }
   .share-sheet-cancel { background:#fff; border:1px solid #000; border-radius:999px; padding:12px 20px; font-size:15px; cursor:pointer; }
   .admin-del-btn { background:#fff; border:1px solid #c00; color:#c00; border-radius:999px; padding:2px 8px; font-size:13px; cursor:pointer; margin-inline-start:6px; }
+  .rules-link { padding:0 20px 6px; }
+  .rules-link button { background:none; border:0; padding:0; font-size:13px; font-weight:700; color:#000; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .rules-body { max-height:52vh; overflow:auto; font-size:14px; line-height:1.65; margin-bottom:14px; }
+  .rules-body ol { padding-inline-start:20px; margin:8px 0 12px; }
+  .rules-body li { margin-bottom:6px; }
+  .report-ta { width:100%; box-sizing:border-box; border:1px solid #000; border-radius:12px; padding:10px; font:inherit; font-size:14px; margin-bottom:12px; }
+  .reason-presets { display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
+  .reason-presets button { text-align:right; background:#fbfcfe; border:1px solid #ccc; border-radius:10px; padding:8px 10px; font:inherit; font-size:13px; cursor:pointer; }
+  .post-reports { background:#fff3f3; border:1px solid #c00; border-radius:10px; padding:8px 12px; margin:8px 0; font-size:13px; color:#900; }
+  .post-reports ul { margin:4px 0 0; padding-inline-start:18px; }
   .steps-count { margin-top:8px; font-weight:700; color:#000; }
   .my-writing-btn { display:block; width:100%; text-align:right; background:#fff; border:1px solid #000; border-radius:16px; padding:16px 18px; margin-bottom:14px; font-size:16px; font-weight:700; color:#000; cursor:pointer; }
   .my-writing-btn span { display:block; font-size:12px; font-weight:400; color:var(--mid); margin-top:4px; }
@@ -1413,6 +1423,8 @@
       <div class="ant-label">📋 הערה ממנהל</div>
       <div id="admin-note-toast-text"></div>
     </div>
+
+    <p class="rules-link"><button type="button" onclick="showRules(true)">📜 כללי המרחב</button></p>
 
     <!-- FILTER BAR -->
     <div class="filter-label">הצגת שיתופים מ:</div>
@@ -1919,6 +1931,7 @@ async function loadFeed(){
     empty.classList.remove('visible');
     posts.forEach(p=>container.insertBefore(renderPostEl(p), empty));
     posts.forEach(p=>refreshPostMeta(p.id));
+    applyAdminMode();
   }catch(e){ console.error('loadFeed failed', e); }
 }
 
@@ -1937,9 +1950,11 @@ function renderPostEl(p){
       '<div class="pi"><h4>'+name+' ✨</h4>'+(p.step_number!=null?'<div class="post-pill">🌿 '+(p.step_number===0?'צעד אפס':'צעד '+p.step_number)+'</div>':'')+'</div>'+
       (p.visibility==='private'?'<span class="post-vis-badge private">🔒 פרטי</span>':'')+
       '<span class="post-time">'+timeAgo(p.created_at)+'</span>'+
-      (!isSelf?'<button class="admin-del-btn admin-only" style="display:'+(isAdminMode?'':'none')+'" onclick="adminDeleteRealPost(\''+p.id+'\')" title="מחיקה (מנהל)">🗑</button>':'')+
+      (!isSelf?'<button class="admin-del-btn admin-only" style="display:'+(isAdminMode?'':'none')+'" onclick="adminDeleteRealPost(\''+p.id+'\')" title="הסרה (מנהל)">🗑</button>'+
+        '<button class="post-menu-btn" onclick="togglePostMenu(this)">⋯</button><div class="post-dropdown"><button class="dd-item" onclick="openReportSheet(\''+p.id+'\')"><span class="dd-icon">⚠️</span>דיווח על השיתוף</button></div>':'')+
       (isSelf?'<button class="post-menu-btn" onclick="togglePostMenu(this)">⋯</button><div class="post-dropdown"><button class="dd-item danger" onclick="deleteRealPost(\''+p.id+'\')"><span class="dd-icon">🗑️</span>מחיקת הפוסט שלי</button></div>':'')+
     '</div>'+
+    '<div class="post-reports admin-only" style="display:none" data-reports></div>'+
     '<div class="post-body"></div>'+
     '<div class="post-footer reactions" data-reactions>'+
       REACTIONS.map(r=>'<button class="react-btn" data-kind="'+r.k+'" onclick="reactToPost(\''+p.id+'\',\''+r.k+'\', this)" title="'+r.label+'">'+r.e+' <span class="react-label">'+r.label+'</span> <b class="react-n"></b></button>').join('')+
@@ -2227,7 +2242,72 @@ function shareJournalToFeed() {
   shareTextToFeed(entry.text, entry.stepIndex);
 }
 
+function ylSheet(innerHtml) {
+  document.getElementById('yl-sheet')?.remove();
+  const ov = document.createElement('div');
+  ov.id = 'yl-sheet'; ov.className = 'share-sheet-ov';
+  ov.innerHTML = '<div class="share-sheet">' + innerHtml + '</div>';
+  ov.close = e => { window.__ylLastClose = Date.now(); if (e) { e.preventDefault(); e.stopPropagation(); } ov.style.pointerEvents = 'none'; ov.style.opacity = '0'; setTimeout(() => ov.remove(), 400); };
+  ov.addEventListener('click', e => { if (e.target === ov) ov.close(e); });
+  document.body.appendChild(ov);
+  ov.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', ov.close));
+  return ov;
+}
+
+// ===== "כללי המרחב": once, before the first share =====
+const COMMUNITY_RULES_HTML = `
+  <h3>כללי המרחב</h3>
+  <div class="rules-body">
+    <p>המרחב הזה נועד לעבודה על הצעדים, ביחד. כדי שיהיה בטוח לכולם:</p>
+    <ol>
+      <li><b>מדברים מהניסיון שלי</b> – על מה שאני עובר/ת, מרגיש/ה ולומד/ת.</li>
+      <li><b>בלי שמות ופרטים מזהים</b> – לא שלי, לא של הפוגע ולא של אף אחד אחר. גם לא מקומות ותאריכים מדויקים.</li>
+      <li><b>בלי תיאורים גרפיים של הפגיעה</b> – אפשר לספר מה קרה ומה זה עשה לי, בלי פירוט שעלול להציף אחרים.</li>
+      <li><b>בלי שיפוט, ביקורת או עצות</b> על הדרך של אחרים. כל אחד/ת בקצב שלו/ה.</li>
+      <li><b>מה שנכתב כאן נשאר כאן</b> – לא מעבירים הלאה ולא מצלמים מסך.</li>
+    </ol>
+    <p>שיתוף שעובר על הכללים עלול להימחק. במקרה כזה יישלח אליך מייל עם הסיבה ועם הטקסט שכתבת, והטקסט יישמר גם ב'הכתיבה שלי' – כך שאפשר לתקן ולשתף מחדש.</p>
+    <p>נתקלת בשיתוף שעובר על הכללים? אפשר לדווח עליו דרך ⋯ שליד השיתוף.</p>
+  </div>`;
+function showRules(readOnly) {
+  const ov = ylSheet(COMMUNITY_RULES_HTML + '<div class="share-sheet-btns">' +
+    (readOnly ? '<button class="share-sheet-go" data-close>סגירה</button>' : '<button class="share-sheet-go" id="rules-ok">מקובל עליי, אפשר לשתף</button><button class="share-sheet-cancel" data-close>לא עכשיו</button>') + '</div>');
+  return ov;
+}
+// Runs `then` right away if the rules were already accepted; otherwise shows them first.
+function withRules(then) {
+  if (myPersonRow && myPersonRow.community_rules_accepted_at) { then(); return; }
+  const ov = showRules(false);
+  ov.querySelector('#rules-ok').addEventListener('click', async e => {
+    const at = new Date().toISOString();
+    try { if (myPersonId) await YL.api("/persons?id=eq."+myPersonId, {method:"PATCH", body: JSON.stringify({community_rules_accepted_at: at})}); } catch(err) { console.error(err); }
+    if (myPersonRow) myPersonRow.community_rules_accepted_at = at;
+    ov.close(e);
+    setTimeout(then, 420);
+  });
+}
+
+// ===== report a share: write what the problem is =====
+function openReportSheet(postId) {
+  document.querySelectorAll('.post-dropdown.open').forEach(d => d.classList.remove('open'));
+  const ov = ylSheet(`
+    <h3>דיווח על שיתוף</h3>
+    <p class="share-sheet-note" style="margin-top:0">מה הבעיה? הדיווח מגיע לצוות בלבד, ומי ששיתף/ה לא יודע/ת מי דיווח/ה.</p>
+    <textarea id="report-reason" class="report-ta" maxlength="500" rows="4" placeholder="למשל: יש כאן שם מלא של אדם / תיאור קשה מאוד / יחס פוגע"></textarea>
+    <div class="share-sheet-btns"><button class="share-sheet-go" id="report-go">שליחת הדיווח</button><button class="share-sheet-cancel" data-close>ביטול</button></div>`);
+  ov.querySelector('#report-go').addEventListener('click', async e => {
+    const reason = ov.querySelector('#report-reason').value.trim();
+    if (reason.length < 2) { ov.querySelector('#report-reason').focus(); return; }
+    e.currentTarget.disabled = true;
+    try { await YL.callFunction('community-moderate', {action:'report', post_id:postId, reason}); ov.close(e); showToast('תודה, הדיווח נשלח לצוות'); }
+    catch(err) { e.currentTarget.disabled = false; showToast(err.message || 'השליחה נכשלה'); }
+  });
+  setTimeout(() => ov.querySelector('#report-reason').focus(), 100);
+}
+
 function openShareSheet(text, stepNum) {
+  // the rules first, the very first time
+  if (!(myPersonRow && myPersonRow.community_rules_accepted_at)) { withRules(() => openShareSheet(text, stepNum)); return; }
   document.getElementById('share-sheet')?.remove();
   const n = (stepNum === undefined || stepNum === null) ? CURRENT_STEP : stepNum;
   const ov = document.createElement('div');
@@ -3058,14 +3138,47 @@ function adminDeletePost(btn) {
 }
 
 async function adminDeleteRealPost(postId) {
-  if (!confirm('למחוק את השיתוף הזה מהקהילה? (פעולת מנהל, לא ניתן לשחזר)')) return;
-  try{
-    await YL.api("/community_posts?id=eq."+postId, {method:"DELETE"});
-    const el = document.querySelector('.post[data-post-id="'+postId+'"]');
-    if (el) el.remove();
-    recheckEmpty();
-    showToast('השיתוף נמחק');
-  }catch(e){ showToast('המחיקה נכשלה'); }
+  const ov = ylSheet(`
+    <h3>הסרת שיתוף</h3>
+    <p class="share-sheet-note" style="margin-top:0">הסיבה תישלח במייל למי ששיתף/ה, יחד עם הטקסט שלו/ה. הטקסט יישמר גם ב'הכתיבה שלי' שלו/ה, כדי שיוכל/תוכל לתקן ולשתף מחדש.</p>
+    <div class="reason-presets">
+      <button type="button">יש בשיתוף שם או פרט מזהה</button>
+      <button type="button">יש בשיתוף תיאור גרפי שעלול להציף אחרים</button>
+      <button type="button">יש בשיתוף שיפוט או ביקורת כלפי חבר/ה בקהילה</button>
+    </div>
+    <textarea id="del-reason" class="report-ta" maxlength="500" rows="4" placeholder="הסיבה להסרה (אפשר לבחור למעלה ולהוסיף)"></textarea>
+    <div class="share-sheet-btns"><button class="share-sheet-go" id="del-go" style="background:#c00">הסרה ושליחת מייל</button><button class="share-sheet-cancel" data-close>ביטול</button></div>`);
+  ov.querySelectorAll('.reason-presets button').forEach(b => b.addEventListener('click', () => { const ta = ov.querySelector('#del-reason'); ta.value = (ta.value ? ta.value + '\n' : '') + b.textContent + '.'; }));
+  ov.querySelector('#del-go').addEventListener('click', async e => {
+    const reason = ov.querySelector('#del-reason').value.trim();
+    if (reason.length < 2) { ov.querySelector('#del-reason').focus(); return; }
+    e.currentTarget.disabled = true;
+    try {
+      const r = await YL.callFunction('community-moderate', {action:'delete', post_id:postId, reason});
+      ov.close(e);
+      document.querySelector('.post[data-post-id="'+postId+'"]')?.remove();
+      recheckEmpty();
+      showToast(r && r.emailed ? 'השיתוף הוסר, ונשלח מייל לכותב/ת' : 'השיתוף הוסר (המייל לא נשלח – אין כתובת או שגיאה)');
+    } catch(err) { e.currentTarget.disabled = false; showToast(err.message || 'ההסרה נכשלה'); }
+  });
+}
+
+// admin mode: show the reports on each share
+async function loadReportsForAdmin() {
+  if (!isAdminMode) return;
+  try {
+    const rows = await YL.api("/community_reports?select=post_id,reason,created_at&order=created_at.asc");
+    const by = {};
+    rows.forEach(r => (by[r.post_id] = by[r.post_id] || []).push(r.reason));
+    document.querySelectorAll('.post[data-post-id]').forEach(el => {
+      const box = el.querySelector('[data-reports]');
+      if (!box) return;
+      const list = by[el.dataset.postId] || [];
+      box.innerHTML = list.length ? '⚠️ ' + list.length + ' דיווחים:<ul>' + list.map(x => '<li>' + YL.esc(x) + '</li>').join('') + '</ul>' : '';
+      box.style.display = list.length ? '' : 'none';
+      box.classList.toggle('admin-only', !list.length);
+    });
+  } catch(e) { console.error('reports', e); }
 }
 
 function recheckEmpty() {
@@ -3084,6 +3197,7 @@ function toggleAdminMode() {
 }
 
 function applyAdminMode() {
+  if (isAdminMode) loadReportsForAdmin();
   document.querySelectorAll('.admin-only').forEach(el => {
     el.style.display = isAdminMode ? '' : 'none';
   });
@@ -3298,6 +3412,7 @@ function cycleStep() {
 async function addPost() {
   const text = document.getElementById('newPostText').value.trim();
   if (!text) return;
+  if (!(myPersonRow && myPersonRow.community_rules_accepted_at)) { withRules(addPost); return; }
   const stepNum = chipStep === null ? null : chipStep + 1;
   const vis = 'community'; // shares are for the community; private writing is in "הכתיבה שלי"
   const btn = document.getElementById('btn-share-post');
