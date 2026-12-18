@@ -963,6 +963,25 @@
   .steps-spiral { margin-top:10px; font-size:14px; line-height:1.6; color:#000; background:var(--yl-lavender); padding:10px 12px; }
   .je-btn { font-size:12px !important; opacity:1 !important; color:#000 !important; border:1px solid #000 !important; border-radius:999px !important; padding:3px 10px !important; background:#fff !important; }
   .post-own-del { background:#fff; border:1px solid #000; border-radius:999px; padding:2px 10px; font-size:12px; cursor:pointer; margin-inline-start:6px; }
+  .compose-open { display:block; margin:4px 20px 14px; background:#000; color:#fff; border:0; border-radius:999px; padding:10px 18px; font-size:14px; font-weight:700; cursor:pointer; }
+  .compose-cancel { background:#fff; border:1px solid #000; border-radius:999px; padding:8px 14px; font-size:13px; cursor:pointer; }
+  .pub-switch { display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:700; color:#000; cursor:pointer; }
+  .pub-switch input { width:20px; height:20px; accent-color:#000; }
+  .pub-hint { font-size:12px; color:var(--mid); margin:4px 0 10px; width:100%; }
+  .journal-compose-btns { flex-wrap:wrap; }
+  .journal-compose-btns .pub-switch { width:100%; }
+  .journal-compose-btns .pub-hint { margin:0 0 6px; }
+  .journal-date-label { white-space:nowrap; }
+  .task-save-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:8px; }
+  .task-save-row .task-save-btn, .task-save-row .task-cancel-btn { float:none !important; margin:0 !important; }
+  .task-save-row .pub-switch { margin-inline-end:auto; }
+  .je-shared { font-size:11px; font-weight:700; background:var(--yl-green); border:1px solid #000; border-radius:999px; padding:2px 8px; }
+  .stats-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:0 20px; margin-bottom:14px; }
+  .stats-3 .stat { padding:12px 6px !important; text-align:center; }
+  .stats-3 .stat-step { background:var(--yl-green) !important; }
+  .stat-step-row { display:flex; align-items:center; justify-content:center; gap:8px; }
+  .step-arrow { width:28px; height:28px; border-radius:50%; border:1px solid #000; background:#fff; font-size:18px; line-height:1; cursor:pointer; }
+  .step-feedback-link { display:block; width:100%; background:none; border:0; margin:14px 0 6px; font-size:13px; color:#000; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
   .steps-count { margin-top:8px; font-weight:700; color:#000; }
   .my-writing-btn { display:block; width:100%; text-align:right; background:#fff; border:1px solid #000; border-radius:16px; padding:16px 18px; margin-bottom:14px; font-size:16px; font-weight:700; color:#000; cursor:pointer; }
   .my-writing-btn span { display:block; font-size:12px; font-weight:400; color:var(--mid); margin-top:4px; }
@@ -1480,7 +1499,8 @@
       </div>
     </div>
 
-    <div class="compose-box">
+    <button class="compose-open" id="compose-open" onclick="toggleCompose(true)">+ שיתוף חדש</button>
+    <div class="compose-box" id="compose-box" hidden>
       <div class="compose-row">
         <div class="av" style="background:linear-gradient(135deg,#8BA888,#4E7A4B);width:38px;height:38px;font-size:13px;flex-shrink:0;">מ</div>
         <textarea class="compose-ta" id="newPostText" placeholder="שתפי את מה שעל ליבך... כאן את בטוחה "></textarea>
@@ -1489,6 +1509,7 @@
         <label class="compose-step"><span>על צעד:</span> <select id="composeStep" onchange="chipStep = this.value === '' ? null : +this.value - 1"></select></label>
         <button class="step-chip" id="stepChipBtn" style="display:none"></button>
         <button class="btn-share" id="btn-share-post" onclick="addPost()">שיתוף</button>
+        <button class="compose-cancel" type="button" onclick="toggleCompose(false)">ביטול</button>
       </div>
     </div>
 
@@ -1505,7 +1526,7 @@
     <div class="steps-intro">
       <h2>13 הצעדים לריפוי עצמי</h2>
       <p>מפת דרכים של יוצאים לאור — נפגעים למען נפגעים.<br>שלושה יסודות: זהות, שייכות ומשמעות.</p>
-      <p class="steps-spiral">הדרך היא לא קו ישר אלא ספירלה: ההתקדמות בצעדים מחזירה אותנו להתבונן מחדש גם בצעדים קודמים. תמיד אפשר לחזור לצעד שכבר עברנו.</p>
+
       <p class="steps-count" id="steps-count"></p>
     </div>
     <div class="three-p">
@@ -1513,6 +1534,7 @@
       <div class="tp"><div class="tp-i"></div><div class="tp-n">שייכות</div><div class="tp-s">קהילה תומכת</div></div>
       <div class="tp"><div class="tp-i"></div><div class="tp-n">משמעות</div><div class="tp-s">עזרה לאחרים</div></div>
     </div>
+    <p class="steps-spiral">הדרך היא לא קו ישר אלא ספירלה: ההתקדמות בצעדים מחזירה אותנו להתבונן מחדש גם בצעדים קודמים. תמיד אפשר לחזור לצעד שכבר עברנו.</p>
     <div class="steps-grid" id="steps-grid"></div>
   </div>
 
@@ -1573,8 +1595,9 @@
           </div>
           <textarea class="journal-textarea" id="journal-textarea" placeholder="כתוב/י כאן בחופשיות... זה המקום שלך."></textarea>
           <div class="journal-compose-btns">
-            <button class="journal-save-btn" onclick="saveJournalEntry()">שמירה פרטית</button>
-            <button class="journal-save-btn" style="background:var(--sage-light)" onclick="saveJournalEntry(true)">שמירה + שיתוף בפיד</button>
+            <label class="pub-switch"><input type="checkbox" id="journal-public"> <span>לשתף גם בקהילה</span></label>
+            <p class="pub-hint" id="journal-public-hint">נשמר רק אצלך.</p>
+            <button class="journal-save-btn" onclick="saveJournalEntry()">שמירה</button>
             <button class="journal-cancel-btn" onclick="closeJournalCompose()">ביטול</button>
           </div>
         </div>
@@ -1634,23 +1657,22 @@
         <div class="toggle-switch" id="admin-toggle"><div class="toggle-knob"></div></div>
       </div>
 
-      <div class="stats-row">
-        <div class="stat-hero" onclick="openCurrentStepComplete()" title="לחץ/י לסימון השלמה">
-          <div class="stat-hero-num" id="stat-current-step">4</div>
-          <div class="stat-hero-body">
-            <div class="stat-hero-label">הצעד הנוכחי שלך</div>
-            <div class="stat-hero-sub" id="stat-hero-step-title">לקיחת אחריות · לחץ/י לסימון השלמה</div>
+      <!-- my writing (the journal) -->
+      <button class="my-writing-btn" onclick="switchTab('journal')">הכתיבה שלי <span>רק את/ה רואה, אבל אפשר גם לשתף</span></button>
+
+      <div class="stats-3">
+        <div class="stat stat-step">
+          <div class="stat-l">הצעד שלי</div>
+          <div class="stat-step-row">
+            <button type="button" class="step-arrow" onclick="moveMyStep(-1)" title="לצעד הקודם">›</button>
+            <div class="stat-n" id="stat-current-step">0</div>
+            <button type="button" class="step-arrow" onclick="moveMyStep(1)" title="לצעד הבא">‹</button>
           </div>
-          <div class="stat-hero-arrow">‹</div>
         </div>
-        <div class="stats-row-secondary">
-          <div class="stat"><div class="stat-n" id="stat-my-posts">0</div><div class="stat-l" id="stat-shares-label">שיתופים שכתבתי</div></div>
-          <div class="stat"><div class="stat-n" id="stat-my-hugs">0</div><div class="stat-l">תגובות שקיבלתי על שיתופים</div></div>
-        </div>
+        <div class="stat"><div class="stat-n" id="stat-my-posts">0</div><div class="stat-l" id="stat-shares-label">שיתופים שלי</div></div>
+        <div class="stat"><div class="stat-n" id="stat-my-hugs">0</div><div class="stat-l">תגובות שקיבלתי</div></div>
       </div>
 
-      <!-- my writing (the journal) -->
-      <button class="my-writing-btn" onclick="switchTab('journal')">הכתיבה שלי <span>תשובות למשימות וכתיבה חופשית – רק את/ה רואה</span></button>
 
       <div class="jcard">
         <h3>מסע הצמיחה שלי</h3>
@@ -1744,6 +1766,7 @@
       <button class="modal-share-btn" onclick="openShareFromModal()">שתפי מהצעד הזה</button>
       <button class="modal-complete-btn" id="modal-choose-btn" onclick="chooseModalStep()" style="display:none">זה הצעד שלי עכשיו</button>
       <button class="modal-complete-btn" id="modal-complete-btn" onclick="completeCurrentStep()" style="display:none">סיימתי את הצעד הזה — מוכן/ה להתקדם</button>
+      <button class="step-feedback-link" type="button" onclick="openStepFeedback()">יש לך הערה על הניסוח של הצעד? כתבו לנו</button>
       <button class="modal-close-btn" onclick="closeModal()">סגירה</button>
     </div>
 
@@ -1977,6 +2000,7 @@ function renderPostEl(p){
   el.className='post';
   el.dataset.postId = p.id;
   if (p.step_number != null) el.dataset.step = p.step_number;
+  if (p.journal_entry_id) el.dataset.entry = p.journal_entry_id;
   el.innerHTML =
     '<div class="post-head">'+
       '<div class="av" style="background:linear-gradient(135deg,#8BA888,#4E7A4B);width:40px;height:40px;font-size:15px;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;">'+initial+'</div>'+
@@ -1985,7 +2009,7 @@ function renderPostEl(p){
       '<span class="post-time">'+timeAgo(p.created_at)+'</span>'+
       (!isSelf?'<button class="admin-del-btn admin-only" style="display:'+(isAdminMode?'':'none')+'" onclick="adminDeleteRealPost(\''+p.id+'\')" title="הסרה (מנהל)">הסרה</button>'+
         '<button class="post-menu-btn" onclick="togglePostMenu(this)">⋯</button><div class="post-dropdown"><button class="dd-item" onclick="openReportSheet(\''+p.id+'\')"><span class="dd-icon"></span>דיווח על השיתוף</button></div>':'')+
-      (isSelf?'<button class="post-own-del" onclick="deleteRealPost(\''+p.id+'\')">מחיקה</button>':'')+
+      (isSelf?'<button class="post-own-del" onclick="hideMyPost(\''+p.id+'\')" title="יורד מהשיתופים, נשאר ב׳הכתיבה שלי׳">הורדה</button><button class="post-own-del" onclick="deleteMyPostFully(\''+p.id+'\')">מחיקה</button>':'')+
     '</div>'+
     '<div class="post-reports admin-only" style="display:none" data-reports></div>'+
     '<div class="post-body"></div>'+
@@ -1998,11 +2022,10 @@ function renderPostEl(p){
 
 // Reactions instead of comments: each one is a fixed supportive response (nobody moderates free text).
 const REACTIONS = [
-  { k:'hug',      e:'🤗', label:'חיבוק' },
-  { k:'strength', e:'💪', label:'מחזק/ת אותך' },
   { k:'thanks',   e:'🙏', label:'תודה ששיתפת' },
+  { k:'strength', e:'💪', label:'מחזק/ת אותך' }, // -> מחזקת / מחזק, by how the reader asked to be addressed
   { k:'metoo',    e:'🫂', label:'גם אני שם' },
-  { k:'inspire',  e:'🌱', label:'מעורר/ת השראה' },
+  { k:'inspire',  e:'🌱', label:'מעורר השראה' },
 ];
 async function refreshPostMeta(postId){
   try{
@@ -2086,6 +2109,38 @@ async function deleteRealComment(commentId, postId){
   }catch(e){ alert('המחיקה נכשלה'); }
 }
 
+// take a share down from the community; the text stays in "הכתיבה שלי"
+async function hideMyPost(postId){
+  const el = document.querySelector('.post[data-post-id="'+postId+'"]');
+  if(!confirm('להוריד את השיתוף מהקהילה? הוא יישאר אצלך ב"הכתיבה שלי".')) return;
+  try{
+    if (el && !el.dataset.entry) { // an old share with no entry: keep its text first
+      await YL.api("/journal_entries", {method:"POST", body: JSON.stringify({person_id:myPersonId, content: el.querySelector('.post-body').textContent, step_number: el.dataset.step != null ? +el.dataset.step : null})});
+    }
+    await YL.api("/community_posts?id=eq."+postId,{method:"DELETE"});
+    if (el && el.dataset.entry) delete myShares[el.dataset.entry];
+    if (el) el.remove();
+    recheckEmpty();
+    showToast('הורד מהשיתופים – נשאר ב"הכתיבה שלי"');
+  }catch(e){ showToast('הפעולה נכשלה'); }
+}
+// delete completely: the share and its entry in "הכתיבה שלי"
+async function deleteMyPostFully(postId){
+  const el = document.querySelector('.post[data-post-id="'+postId+'"]');
+  if(!confirm('למחוק לגמרי? השיתוף יימחק מהקהילה וגם מ"הכתיבה שלי".')) return;
+  try{
+    await YL.api("/community_posts?id=eq."+postId,{method:"DELETE"});
+    if (el && el.dataset.entry) {
+      const eid = el.dataset.entry;
+      await YL.api("/journal_entries?id=eq."+eid,{method:"DELETE"});
+      delete myShares[eid];
+      Object.keys(taskAnswerIds).forEach(k => { if (taskAnswerIds[k] === eid) { delete taskAnswerIds[k]; delete taskAnswers[k]; } });
+    }
+    if (el) el.remove();
+    recheckEmpty();
+    showToast('נמחק');
+  }catch(e){ showToast('המחיקה נכשלה'); }
+}
 async function deleteRealPost(postId){
   if(!confirm('למחוק את השיתוף? הוא יירד מהקהילה (מה שכתבת ב"הכתיבה שלי" נשאר).')) return;
   try{
@@ -2177,7 +2232,44 @@ function updateProfileDisplay() {
   if (greetEl) greetEl.textContent = `שלום, ${name} `;
 }
 
+const G_WORDS = {
+  'את/ה':['אתה','את'], 'שלו/ה':['שלו','שלה'], 'אחד/ת':['אחד','אחת'], 'כתוב/י':['כתוב','כתבי'], 'קרא/י':['קרא','קראי'],
+  'שתף/י':['שתף','שתפי'], 'הצטרף/י':['הצטרף','הצטרפי'], 'בקש/י':['בקש','בקשי'], 'לחץ/י':['לחץ','לחצי'], 'היה/י':['היה','היי'],
+  'הראשון/ה':['הראשון','הראשונה'], 'ברוך/ה':['ברוך','ברוכה'], 'הבא/ה':['הבא','הבאה'], 'ספר/י':['ספר','ספרי'], 'בחר/י':['בחר','בחרי'],
+  'יכול/ה':['יכול','יכולה'], 'שקול/י':['שקול','שקלי'], 'שמור/י':['שמור','שמרי'], 'מוכן/ה':['מוכן','מוכנה'], 'נסה/י':['נסה','נסי'],
+  'מחובר/ת':['מחובר','מחוברת'], 'בטוח/ה':['בטוח','בטוחה'], 'עובר/ת':['עובר','עוברת'], 'מרגיש/ה':['מרגיש','מרגישה'],
+  'לומד/ת':['לומד','לומדת'], 'ולומד/ת':['ולומד','ולומדת'], 'מחזק/ת':['מחזק','מחזקת'], 'שתשקול/י':['שתשקול','שתשקלי'],
+};
+const G_RE = new RegExp('(^|[^\\u0590-\\u05FF])(' + Object.keys(G_WORDS).map(w => w.replace('/', '\\/')).join('|') + ')(?![\\u0590-\\u05FF])', 'g');
+const G_SKIP = '.post-body,.journal-entry-preview,.journal-view-body,.share-sheet-text,.comment-text,.post-reports,textarea,input,select,script,style';
+function genderize(root) {
+  const g = userProfile && userProfile.gender;
+  if (g !== 'male' && g !== 'female') return;
+  const k = g === 'male' ? 0 : 1;
+  const fix = str => str.replace(G_RE, (m0, pre, w) => pre + G_WORDS[w][k]);
+  const walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = walker.nextNode())) {
+    if (n.nodeValue.indexOf('/') < 0) continue;
+    if (n.parentElement && n.parentElement.closest(G_SKIP)) continue;
+    const v = fix(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v;
+  }
+  (root || document.body).querySelectorAll('[placeholder*="/"],[title*="/"]').forEach(el => {
+    if (el.placeholder) el.placeholder = fix(el.placeholder);
+    if (el.title) el.title = fix(el.title);
+  });
+}
+let gObserver = null;
+function startGenderize() {
+  genderize();
+  if (gObserver) return;
+  let pending = false;
+  gObserver = new MutationObserver(() => { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; genderize(); }); });
+  gObserver.observe(document.body, { childList: true, subtree: true });
+}
+
 function applyGenderText() {
+  startGenderize();
   const g = userProfile.gender;
   if (!g) return;
 
@@ -2203,6 +2295,7 @@ let journalViewId = null;
 
 async function loadJournal(){
   try{
+    await loadMyShares();
     const rows = await YL.api("/journal_entries?person_id=eq."+myPersonId+"&order=created_at.desc");
     journalEntries.length = 0;
     rows.forEach(r=>journalEntries.push({
@@ -2231,16 +2324,21 @@ function openJournalCompose(editId = null) {
       sel.appendChild(opt);
     });
   }
+  const pubBox = document.getElementById('journal-public');
   if (editId !== null) {
     const entry = journalEntries.find(e => e.id === editId);
     if (entry) {
       document.getElementById('journal-textarea').value = entry.text;
       sel.value = entry.stepIndex !== undefined ? entry.stepIndex : '';
     }
+    pubBox.checked = !!myShares[editId];
   } else {
     document.getElementById('journal-textarea').value = '';
     sel.value = '';
+    pubBox.checked = false;
   }
+  pubBox.onchange = () => { document.getElementById('journal-public-hint').textContent = pubBox.checked ? 'נשמר אצלך, ומופיע גם בשיתופים – בשם שבחרת לרשת.' : 'נשמר רק אצלך.'; };
+  pubBox.onchange();
   setTimeout(() => document.getElementById('journal-textarea').focus(), 100);
 }
 
@@ -2249,31 +2347,63 @@ function closeJournalCompose() {
   journalEditId = null;
 }
 
-async function saveJournalEntry(andShare = false) {
+async function saveJournalEntry() {
   const text = document.getElementById('journal-textarea').value.trim();
   if (!text) { document.getElementById('journal-textarea').focus(); return; }
   const stepVal = document.getElementById('journal-step-sel').value;
   const stepIndex = stepVal !== '' ? parseInt(stepVal) : undefined;
   const stepNumber = stepIndex !== undefined ? stepIndex+1 : null;
-
-  try{
-    if (journalEditId !== null) {
-      await YL.api("/journal_entries?id=eq."+journalEditId, {method:"PATCH", body: JSON.stringify({content:text, step_number:stepNumber, updated_at:new Date().toISOString()})});
-    } else {
-      await YL.api("/journal_entries", {method:"POST", body: JSON.stringify({person_id:myPersonId, content:text, step_number:stepNumber})});
-    }
-    closeJournalCompose();
-    await loadJournal();
-    if (andShare) shareTextToFeed(text, stepIndex);
-  }catch(e){ alert('השמירה נכשלה: '+e.message.slice(0,150)); }
+  const pub = document.getElementById('journal-public').checked;
+  const go = async () => {
+    try{
+      let id = journalEditId;
+      if (id !== null) {
+        await YL.api("/journal_entries?id=eq."+id, {method:"PATCH", body: JSON.stringify({content:text, step_number:stepNumber, updated_at:new Date().toISOString()})});
+      } else {
+        const rows = await YL.api("/journal_entries", {method:"POST", headers:{Prefer:"return=representation"}, body: JSON.stringify({person_id:myPersonId, content:text, step_number:stepNumber})});
+        id = rows && rows[0] && rows[0].id;
+      }
+      if (id) await publishEntry(id, text, stepNumber, pub);
+      closeJournalCompose();
+      await loadJournal();
+      showToast(pub ? 'נשמר, ומשותף בקהילה' : 'נשמר אצלך');
+    }catch(e){ alert('השמירה נכשלה: '+e.message.slice(0,150)); }
+  };
+  pub ? needRules(go) : go();
 }
 
 function shareJournalToFeed() {
   const entry = journalEntries.find(e => e.id === journalViewId);
   if (!entry) return;
   closeJournalView();
-  shareTextToFeed(entry.text, entry.stepIndex);
+  openShareSheet(entry.text, entry.stepIndex === undefined ? null : entry.stepIndex + 1, entry.id);
 }
+
+// journal entry id -> its share in the community (only my own)
+const myShares = {};
+async function loadMyShares() {
+  if (!myPersonId) return;
+  try {
+    const rows = await YL.api("/community_posts?person_id=eq."+myPersonId+"&select=id,journal_entry_id");
+    Object.keys(myShares).forEach(k => delete myShares[k]);
+    rows.forEach(r => { if (r.journal_entry_id) myShares[r.journal_entry_id] = r.id; });
+  } catch(e) { console.error('loadMyShares', e); }
+}
+// on = should this entry be shared in the community. Creates / updates / takes down the share.
+async function publishEntry(entryId, text, stepNumber, on) {
+  const postId = myShares[entryId];
+  if (on && postId) {
+    await YL.api("/community_posts?id=eq."+postId, {method:"PATCH", body: JSON.stringify({content:text, step_number:stepNumber})});
+  } else if (on) {
+    const rows = await YL.api("/community_posts", {method:"POST", headers:{Prefer:"return=representation"}, body: JSON.stringify({person_id:myPersonId, content:text, visibility:'community', step_number:stepNumber, journal_entry_id:entryId})});
+    if (rows && rows[0]) myShares[entryId] = rows[0].id;
+  } else if (postId) {
+    await YL.api("/community_posts?id=eq."+postId, {method:"DELETE"});
+    delete myShares[entryId];
+  }
+}
+// sharing needs the rules accepted (first time only)
+function needRules(then) { if (myPersonRow && myPersonRow.community_rules_accepted_at) { then(); } else { withRules(then); } }
 
 function ylSheet(innerHtml) {
   document.getElementById('yl-sheet')?.remove();
@@ -2397,9 +2527,9 @@ function openReportSheet(postId) {
   setTimeout(() => ov.querySelector('#report-reason').focus(), 100);
 }
 
-function openShareSheet(text, stepNum) {
+function openShareSheet(text, stepNum, entryId) {
   // the rules first, the very first time
-  if (!(myPersonRow && myPersonRow.community_rules_accepted_at)) { withRules(() => openShareSheet(text, stepNum)); return; }
+  if (!(myPersonRow && myPersonRow.community_rules_accepted_at)) { withRules(() => openShareSheet(text, stepNum, entryId)); return; }
   document.getElementById('share-sheet')?.remove();
   const n = (stepNum === undefined || stepNum === null) ? CURRENT_STEP : stepNum;
   const ov = document.createElement('div');
@@ -2410,7 +2540,7 @@ function openShareSheet(text, stepNum) {
       <h3>לשתף עם הקהילה?</h3>
       <div class="share-sheet-text"></div>
       <label class="compose-step"><span>על צעד:</span> <select id="share-sheet-step">${'<option value="">ללא צעד ספציפי</option><option value="0">צעד אפס</option>' + steps.map((st, i) => '<option value="'+(i+1)+'">צעד '+(i+1)+' – '+YL.esc(st.title)+'</option>').join('')}</select></label>
-      <p class="share-sheet-note">השיתוף יופיע לכל חברי הקהילה, בשם שבחרת לרשת. הרשומה שלך נשארת גם ב'הכתיבה שלי'.</p>
+      <p class="share-sheet-note">השיתוף יופיע לכל חברי הקהילה, בשם שבחרת לרשת. הוא נשמר גם ב'הכתיבה שלי', ומשם אפשר לערוך אותו או להוריד אותו.</p>
       <div class="share-sheet-btns">
         <button class="share-sheet-go" id="share-sheet-go">שיתוף</button>
         <button class="share-sheet-cancel" type="button">ביטול</button>
@@ -2428,7 +2558,12 @@ function openShareSheet(text, stepNum) {
     const sv = ov.querySelector('#share-sheet-step').value;
     const stepNumber = sv === '' ? null : parseInt(sv, 10);
     try{
-      await YL.api("/community_posts",{method:"POST",body:JSON.stringify({person_id: myPersonId, content: text, visibility: 'community', step_number: stepNumber})});
+      let eid = entryId;
+      if (!eid) { // keep it in "הכתיבה שלי" too
+        const rows = await YL.api("/journal_entries", {method:"POST", headers:{Prefer:"return=representation"}, body: JSON.stringify({person_id:myPersonId, content:text, step_number:stepNumber})});
+        eid = rows && rows[0] && rows[0].id;
+      }
+      await publishEntry(eid, text, stepNumber, true);
       closeSheet();
       switchTab('feed');
       await loadFeed();
@@ -2439,6 +2574,7 @@ function openShareSheet(text, stepNum) {
 }
 
 function shareTextToFeed(text, stepIndex) {
+  toggleCompose(true);
   // from "הכתיבה שלי": publish straight away, after a short confirmation
   if (text && text.trim()) { openShareSheet(text, stepIndex === undefined ? null : stepIndex + 1); return; }
   switchTab('feed');
@@ -2475,7 +2611,7 @@ function renderJournalEntries() {
         <span class="journal-entry-date">${dateStr}</span>
         <div style="display:flex;gap:6px;align-items:center">
           ${stepLabel ? `<span class="journal-entry-step">${stepLabel}</span>` : ''}
-          <button class="journal-entry-del je-btn" onclick="shareEntryToFeed(event,'${entry.id}')">שיתוף</button>
+          ${myShares[entry.id] ? '<span class="je-shared">משותף בקהילה</span><button class="journal-entry-del je-btn" onclick="unshareEntry(event,\''+entry.id+'\')">הורדה מהשיתופים</button>' : '<button class="journal-entry-del je-btn" onclick="shareEntryToFeed(event,\''+entry.id+'\')">שיתוף</button>'}
           <button class="journal-entry-del je-btn" onclick="deleteJournalEntry(event,'${entry.id}')">מחיקה</button>
         </div>
       </div>
@@ -2491,13 +2627,19 @@ function renderJournalEntries() {
 function shareEntryToFeed(e, id) {
   e.stopPropagation();
   const entry = journalEntries.find(en => en.id === id);
-  if (entry) shareTextToFeed(entry.text, entry.stepIndex);
+  if (entry) openShareSheet(entry.text, entry.stepIndex === undefined ? null : entry.stepIndex + 1, id);
+}
+async function unshareEntry(e, id) {
+  e.stopPropagation();
+  try { await publishEntry(id, '', null, false); renderJournalEntries(); showToast('הורד מהשיתופים – נשאר אצלך'); }
+  catch(err) { showToast('הפעולה נכשלה'); }
 }
 
 async function deleteJournalEntry(e, id) {
   e.stopPropagation();
-  if(!confirm('למחוק את הרשומה הזו מהיומן?')) return;
+  if(!confirm(myShares[id] ? 'למחוק את הרשומה? היא תימחק גם מהשיתופים בקהילה.' : 'למחוק את הרשומה?')) return;
   try{
+    if (myShares[id]) await publishEntry(id, '', null, false);
     await YL.api("/journal_entries?id=eq."+id, {method:"DELETE"});
     const idx = journalEntries.findIndex(en => en.id === id);
     if (idx !== -1) {
@@ -2608,6 +2750,29 @@ function completeCurrentStep() {
   showStepCompleteConfirm(pendingCompleteStep);
 }
 
+// profile: the step goes forward or back, one at a time (the way is a spiral, not a line)
+async function moveMyStep(d) {
+  const n = Math.max(0, Math.min(12, CURRENT_STEP + d));
+  if (n === CURRENT_STEP) return;
+  await setCurrentStep(n);
+  showToast(n === 0 ? 'הצעד שלך: צעד אפס' : 'הצעד שלך: צעד ' + n + ' – ' + steps[n-1].title);
+}
+function openStepFeedback() {
+  const n = currentModalStep + 1;
+  const ov = ylSheet(`
+    <h3>הערה על ${n === 0 ? 'צעד אפס' : 'צעד ' + n}</h3>
+    <p class="share-sheet-note" style="margin-top:0">משהו לא מנוסח טוב, לא ברור, או שהיית משנה? ההערה מגיעה לצוות בלבד.</p>
+    <textarea id="fb-text" class="report-ta" maxlength="3000" rows="5"></textarea>
+    <div class="share-sheet-btns"><button class="share-sheet-go" id="fb-go">שליחה</button><button class="share-sheet-cancel" data-close>ביטול</button></div>`);
+  ov.querySelector('#fb-go').addEventListener('click', async e => {
+    const content = ov.querySelector('#fb-text').value.trim();
+    if (content.length < 2) { ov.querySelector('#fb-text').focus(); return; }
+    e.currentTarget.disabled = true;
+    try { await YL.callFunction('community-moderate', {action:'feedback', step_number:n, content}); ov.close(e); showToast('תודה! ההערה נשלחה'); }
+    catch(err) { e.currentTarget.disabled = false; showToast(err.message || 'השליחה נכשלה'); }
+  });
+  setTimeout(() => ov.querySelector('#fb-text').focus(), 100);
+}
 function openCurrentStepComplete() {
   // Called from profile stat
   pendingCompleteStep = CURRENT_STEP;
@@ -3146,6 +3311,7 @@ const taskAnswerIds = {}; // "step-task" -> journal entry id
 async function loadTaskAnswers(){
   if(!myPersonId) return;
   try{
+    await loadMyShares();
     const rows = await YL.api("/journal_entries?person_id=eq."+myPersonId+"&task_index=not.is.null&select=id,step_number,task_index,content");
     rows.forEach(r=>{ const k = r.step_number+'-'+r.task_index; taskAnswers[k] = r.content; taskAnswerIds[k] = r.id; });
   }catch(e){ console.error('loadTaskAnswers failed', e); }
@@ -3181,14 +3347,15 @@ function renderTasks(stepIndex) {
           <button class="task-write-btn ${hasAnswer ? 'has-answer' : ''}" onclick="toggleTaskAnswer(this,'${key}')">
             ${hasAnswer ? 'תשובתי' : '' + t('כתבי תשובה','כתוב תשובה','כתוב/י תשובה')}
           </button>
-          <button class="task-share-btn" onclick="shareTaskToFeed(${stepIndex},${ti})">${shareLabel}</button>
         </div>
         <div class="task-answer-wrap ${hasAnswer ? 'open' : ''}" id="taw-${key}">
           <textarea class="task-textarea" placeholder="${t('כתבי','כתוב','כתוב/י')} כאן – רק ${t('את רואה','אתה רואה','את/ה רואה')} את זה (נשמר גם ב'הכתיבה שלי')">${YL.esc(saved)}</textarea>
-          <button class="task-cancel-btn" onclick="closeTaskAnswer('${key}')">ביטול</button>
-          <button class="task-save-btn" onclick="saveTaskAnswer('${key}',this)">שמירה</button>
-          <div style="clear:both"></div>
-          <div class="task-saved-note ${hasAnswer ? 'show' : ''}" id="tsn-${key}">נשמר ב'הכתיבה שלי' – רק ${t('את רואה','אתה רואה','את/ה רואה')} את זה. <a href="#" onclick="event.preventDefault();closeModal();switchTab('journal')">לפתיחת הכתיבה שלי</a></div>
+          <div class="task-save-row">
+            <label class="pub-switch"><input type="checkbox" id="pub-${key}" ${taskAnswerIds[key] && myShares[taskAnswerIds[key]] ? 'checked' : ''}> <span>לשתף גם בקהילה</span></label>
+            <button class="task-save-btn" onclick="saveTaskAnswer('${key}',this)">שמירה</button>
+            <button class="task-cancel-btn" onclick="closeTaskAnswer('${key}')">ביטול</button>
+          </div>
+          <div class="task-saved-note ${hasAnswer ? 'show' : ''}" id="tsn-${key}">${taskAnswerIds[key] && myShares[taskAnswerIds[key]] ? 'נשמר ב"הכתיבה שלי", ומשותף בקהילה.' : 'נשמר ב"הכתיבה שלי" – רק ' + t('את רואה','אתה רואה','את/ה רואה') + ' את זה.'} <a href="#" onclick="event.preventDefault();closeModal();switchTab('journal')">לכתיבה שלי</a></div>
         </div>
       </div>`;
   }).join('');
@@ -3205,14 +3372,18 @@ function closeTaskAnswer(key) {
 }
 
 async function saveTaskAnswer(key, btn) {
+  const pub = document.getElementById('pub-' + key)?.checked;
+  if (pub && !(myPersonRow && myPersonRow.community_rules_accepted_at)) { withRules(() => saveTaskAnswer(key, btn)); return; }
   const wrap = document.getElementById('taw-' + key);
   const text = wrap.querySelector('.task-textarea').value.trim();
   const [stepNum, taskIdx] = key.split('-').map(Number);
+  const q = (stepTasks[stepNum] || [])[taskIdx] || '';
   btn.disabled = true;
   try{
     if (!myPersonId) throw new Error('not signed in');
     const id = taskAnswerIds[key];
     if (!text && id) {
+      if (myShares[id]) await publishEntry(id, '', null, false);
       await YL.api("/journal_entries?id=eq."+id, {method:"DELETE"});
       delete taskAnswerIds[key];
     } else if (text && id) {
@@ -3222,10 +3393,14 @@ async function saveTaskAnswer(key, btn) {
       if (rows && rows[0]) taskAnswerIds[key] = rows[0].id;
     }
     taskAnswers[key] = text;
+    // shared in the community, with the question above the answer – or taken down
+    if (text && taskAnswerIds[key]) await publishEntry(taskAnswerIds[key], '💭 ' + gq(q) + '\n\n' + text, stepNum, !!pub);
   }catch(e){ console.error('saveTaskAnswer failed', e); btn.disabled = false; showToast('השמירה נכשלה – התשובה עדיין כתובה כאן, נסו שוב'); return; }
   btn.disabled = false;
-  document.getElementById('tsn-' + key).classList.add('show');
-  showToast('נשמר ב\'הכתיבה שלי\'');
+  const note = document.getElementById('tsn-' + key);
+  note.classList.add('show');
+  note.firstChild.textContent = pub ? 'נשמר ב"הכתיבה שלי", ומשותף בקהילה. ' : 'נשמר ב"הכתיבה שלי" – רק ' + t('את רואה','אתה רואה','את/ה רואה') + ' את זה. ';
+  showToast(pub ? 'נשמר, ומשותף בקהילה' : 'נשמר אצלך');
   const writeBtn = wrap.closest('.task-item').querySelector('.task-write-btn');
   if (text) { writeBtn.textContent = 'תשובתי'; writeBtn.classList.add('has-answer'); }
   else { writeBtn.textContent = '' + t('כתבי תשובה','כתוב תשובה','כתוב/י תשובה'); writeBtn.classList.remove('has-answer'); }
@@ -3597,6 +3772,7 @@ function handleOvClick(e) { if (e.target.id === 'modal-overlay') closeModal(); }
 function openShareFromModal() {
   closeModal();
   switchTab('feed');
+  toggleCompose(true);
   const s = stepAt(currentModalStep);
   chipStep = currentModalStep;
   document.getElementById('stepChipBtn').textContent = currentModalStep < 0 ? 'צעד אפס' : `צעד ${currentModalStep + 1} — ${s.title}`; filterPosts(chipStep + 1); // show that step's shares, the new one goes there too
@@ -3656,6 +3832,11 @@ function cycleStep() {
   document.getElementById('stepChipBtn').textContent = `צעד ${chipStep + 1} — ${steps[chipStep].title}`; setComposeStep(chipStep + 1);
 }
 
+function toggleCompose(open) {
+  document.getElementById('compose-box').hidden = !open;
+  document.getElementById('compose-open').hidden = open;
+  if (open) document.getElementById('newPostText').focus();
+}
 async function addPost() {
   const text = document.getElementById('newPostText').value.trim();
   if (!text) return;
@@ -3665,10 +3846,12 @@ async function addPost() {
   const btn = document.getElementById('btn-share-post');
   btn.disabled = true;
   try{
-    await YL.api("/community_posts",{method:"POST",body:JSON.stringify({
-      person_id: myPersonId, content: text, visibility: vis, step_number: stepNum
-    })});
+    const rows = await YL.api("/journal_entries", {method:"POST", headers:{Prefer:"return=representation"}, body: JSON.stringify({person_id:myPersonId, content:text, step_number:stepNum})});
+    const eid = rows && rows[0] && rows[0].id;
+    if (eid) await publishEntry(eid, text, stepNum, true);
+    else await YL.api("/community_posts",{method:"POST",body:JSON.stringify({person_id: myPersonId, content: text, visibility: vis, step_number: stepNum})});
     document.getElementById('newPostText').value = '';
+    toggleCompose(false);
     await loadFeed();
   }catch(e){ alert('השיתוף נכשל: '+e.message.slice(0,150)); }
   btn.disabled = false;

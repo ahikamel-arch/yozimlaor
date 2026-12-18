@@ -152,3 +152,7 @@ body{background:var(--cream);color:#000}
   .sheet::-webkit-scrollbar-thumb,.share-sheet::-webkit-scrollbar-thumb,.journal-view-sheet::-webkit-scrollbar-thumb,.rules-body::-webkit-scrollbar-thumb{border-color:#eef0f7}
 }
 .task-saved-note a{color:#000;font-weight:700;text-decoration:underline}
+/* "read more about the step": a clear button, not a thin line */
+.modal-expand{border:0!important;background:none!important}
+.modal-expand-toggle{width:100%;justify-content:center!important;border:1px solid #000!important;border-radius:999px!important;background:var(--yl-lavender)!important;
+  color:#000!important;font-weight:700!important;font-size:15px!important;padding:12px!important;margin-bottom:12px}
