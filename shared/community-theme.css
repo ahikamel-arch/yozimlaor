@@ -6,9 +6,9 @@
 
 /* The site's licensed fonts come from the website (not kept in this public repo); free look-alikes until then. */
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;700&family=Rubik:wght@500;700&display=swap');
-@font-face{font-family:'YL heading';src:url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/heading.woff2') format('woff2');font-weight:100 900;font-display:swap}
-@font-face{font-family:'YL body';src:url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/body.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'YL body';src:url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/body-bold.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'YL heading';src:url('https://new.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/heading.woff2') format('woff2'),url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/heading.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'YL body';src:url('https://new.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/body.woff2') format('woff2'),url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/body.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'YL body';src:url('https://new.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/body-bold.woff2') format('woff2'),url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/body-bold.woff2') format('woff2');font-weight:700;font-display:swap}
 
 :root{
   --yl-green:#dfffd0; --yl-pink:#ffe7ff; --yl-lavender:#e4e9fb; --yl-lime:#efffb0;
@@ -70,3 +70,73 @@ body{background:var(--cream);color:#000}
 
 /* cards: thin black outline like the site */
 .post-card,.compose-card,.card,.jcard,.member-card,.profile-info-card,.bulletin-card{border:1px solid #000!important;box-shadow:none!important}
+
+
+/* ═══════════════════════════════════════════════════════════
+   Second pass (12.2026): closer to the site, less "app template".
+   Square cards with a thin dark line, flat colours, no shadows or gradients, no decorative icons,
+   the site's pill buttons. On a computer: a wider column, and windows open in the middle (not a full-width sheet).
+   ═══════════════════════════════════════════════════════════ */
+:root{ --yl-line:#2b2b2b; }
+.step-row,.post,.compose-box,.jcard,.stat,.stat-hero,.task-item,.journal-entry,.my-writing-btn,.profile-edit-btn,
+.admin-toggle-row,.groups-link-card,.request-box,.tp,.lp,.member-card,.modal-quote,.tasks-note,.journal-compose,
+.share-sheet-text,.filter-bar .filter-btn,.react-btn,.post-reports,.reason-presets button{
+  border-radius:0!important;box-shadow:none!important}
+.step-row,.post,.compose-box,.jcard,.stat,.stat-hero,.task-item,.journal-entry,.my-writing-btn,.admin-toggle-row,
+.groups-link-card,.request-box,.journal-compose{border:1px solid var(--yl-line)!important}
+.step-row:hover{transform:none!important;box-shadow:none!important}
+.lp-icon,.g-icon,.tp-i,.es-icon,.je-icon,.atr-icon,.nav-icon-wrap,.st-arrow,.expand-arrow{display:none!important}
+
+/* the steps list: like the site's steps page */
+.step-row{border-right-width:1px!important;background:#fff!important;padding:18px 20px!important}
+.step-row.current{background:var(--yl-green)!important}
+.step-row .sn{font-size:22px!important;color:#000!important;min-width:auto}
+.step-row.done .sn{color:#000!important}
+.sc h3{font-size:16px!important;color:#000!important}
+.sc p{font-size:13px!important;color:var(--mid)!important}
+.step-teaser{border:0!important;padding:0!important;margin:4px 0 0!important;font-size:14px!important;color:#000!important;font-weight:700;line-height:1.55!important}
+.step-badge{display:none}
+.three-p{gap:8px!important}
+.tp{border:0!important;padding:14px 10px!important;text-align:right!important}
+.tp:nth-child(1){background:var(--yl-green)!important}
+.tp:nth-child(2){background:var(--yl-lavender)!important}
+.tp:nth-child(3){background:var(--yl-lime)!important}
+.tp-n{font-size:15px!important;color:#000!important}
+.tp-s{font-size:12px!important;color:#000!important}
+
+/* the step window */
+.modal-num{font-size:44px!important;color:#000!important;font-weight:900!important}
+.modal-title{font-size:24px!important}
+.modal-quote{background:none!important;border:0!important;padding:0!important;font-style:normal!important;font-weight:700;font-size:16px!important;color:#000!important}
+.modal-tabs{border-radius:999px!important;border:1px solid #000!important}
+.modal-tab-btn{background:#fff!important;color:#000!important}
+.modal-tab-btn.active{background:#000!important;color:#fff!important}
+.task-item{background:#fff!important}
+.tasks-note{background:var(--yl-lavender)!important;border:0!important}
+
+/* the main nav: words, the current one underlined (like the site's menu) */
+.top-nav .nav-btn{font-size:15px!important;color:#4a4a4a!important;font-weight:400;border-radius:0!important;padding:10px 4px!important}
+.top-nav .nav-btn.active{color:#000!important;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}
+
+/* feed */
+.post-pill{background:#fff!important;border:1px solid #000!important;color:#000!important;border-radius:999px!important}
+.filter-bar .filter-btn{border-radius:999px!important}
+.react-btn{border-radius:999px!important}
+.av,.avatar-sm,.mem-av{box-shadow:none!important}
+
+/* windows: a bottom sheet on the phone, square-ish */
+.sheet,.share-sheet,.journal-view-sheet,.member-profile-sheet{border-radius:14px 14px 0 0!important}
+.sheet-handle{display:none}
+
+@media (min-width:760px){
+  body{background:var(--yl-lavender)!important}
+  .screen.active{max-width:820px!important;box-shadow:none!important;border-inline:1px solid var(--yl-line)}
+  .help-footer{max-width:820px!important}
+  /* windows open in the middle, at a readable width */
+  .overlay,.share-sheet-ov,.journal-view-overlay,.member-profile-overlay{align-items:center!important;justify-content:center!important}
+  .sheet,.share-sheet,.journal-view-sheet,.member-profile-sheet{max-width:640px!important;width:calc(100% - 48px)!important;border-radius:0!important;
+    border:1px solid var(--yl-line)!important;max-height:86vh!important;padding:32px 36px 36px!important}
+  .steps-grid,.feed-posts,#feed-posts{padding-inline:28px!important}
+  .three-p,.steps-intro,.sh{padding-inline:28px!important}
+}
+.profile-edit-btn{border-radius:999px!important;border:1px solid #000!important;background:#fff!important;color:#000!important}
