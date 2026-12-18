@@ -3595,7 +3595,7 @@ async function loadReportsForAdmin() {
       const box = el.querySelector('[data-reports]');
       if (!box) return;
       const list = by[el.dataset.postId] || [];
-      box.innerHTML = list.length ? '' + list.length + ' דיווחים:<ul>' + list.map(x => '<li>' + YL.esc(x) + '</li>').join('') + '</ul>' : '';
+      box.innerHTML = list.length ? (list.length===1 ? 'דיווח אחד:' : list.length + ' דיווחים:') + '<ul>' + list.map(x => '<li>' + YL.esc(x) + '</li>').join('') + '</ul>' : '';
       box.style.display = list.length ? '' : 'none';
       box.classList.toggle('admin-only', !list.length);
     });
