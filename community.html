@@ -915,6 +915,14 @@
   .filter-label { font-size:12px; color:var(--mid); padding:4px 20px 0; }
   .compose-step { display:flex; align-items:center; gap:6px; font-size:13px; color:#000; min-width:0; flex:1; }
   .compose-step select { flex:1; min-width:0; border:1px solid #000; border-radius:999px; padding:8px 10px; background:#fff; font:inherit; font-size:13px; }
+  .share-sheet-ov { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:400; display:flex; align-items:flex-end; justify-content:center; }
+  .share-sheet { background:#fff; width:100%; max-width:480px; border-radius:20px 20px 0 0; padding:22px 20px 28px; direction:rtl; }
+  .share-sheet h3 { margin:0 0 12px; font-size:18px; }
+  .share-sheet-text { max-height:30vh; overflow:auto; white-space:pre-line; background:#fbfcfe; border:1px solid #e3e3e3; border-radius:12px; padding:12px; font-size:14px; line-height:1.6; margin-bottom:12px; }
+  .share-sheet-note { font-size:12px; color:var(--mid); margin:10px 0 14px; }
+  .share-sheet-btns { display:flex; gap:10px; }
+  .share-sheet-go { flex:1; background:#000; color:#fff; border:0; border-radius:999px; padding:12px; font-size:15px; font-weight:700; cursor:pointer; }
+  .share-sheet-cancel { background:#fff; border:1px solid #000; border-radius:999px; padding:12px 20px; font-size:15px; cursor:pointer; }
   .steps-count { margin-top:8px; font-weight:700; color:#000; }
   .my-writing-btn { display:block; width:100%; text-align:right; background:#fff; border:1px solid #000; border-radius:16px; padding:16px 18px; margin-bottom:14px; font-size:16px; font-weight:700; color:#000; cursor:pointer; }
   .my-writing-btn span { display:block; font-size:12px; font-weight:400; color:var(--mid); margin-top:4px; }
@@ -1500,6 +1508,7 @@
             <span class="journal-date-label" id="journal-new-date"></span>
             <select class="journal-step-sel" id="journal-step-sel">
               <option value="">🌿 ללא צעד ספציפי</option>
+              <option value="-1">צעד אפס</option>
             </select>
           </div>
           <textarea class="journal-textarea" id="journal-textarea" placeholder="כתוב/י כאן בחופשיות... זה המקום שלך."></textarea>
@@ -2167,7 +2176,7 @@ function openJournalCompose(editId = null) {
   dateLabel.textContent = new Date().toLocaleDateString('he-IL', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
   // populate step selector
   const sel = document.getElementById('journal-step-sel');
-  if (sel.options.length === 1) {
+  if (sel.options.length === 2) {
     steps.forEach((s, i) => {
       const opt = document.createElement('option');
       opt.value = i; opt.textContent = `צעד ${i+1} — ${s.title}`;
@@ -2218,7 +2227,44 @@ function shareJournalToFeed() {
   shareTextToFeed(entry.text, entry.stepIndex);
 }
 
+function openShareSheet(text, stepNum) {
+  document.getElementById('share-sheet')?.remove();
+  const n = (stepNum === undefined || stepNum === null) ? CURRENT_STEP : stepNum;
+  const ov = document.createElement('div');
+  ov.id = 'share-sheet';
+  ov.className = 'share-sheet-ov';
+  ov.innerHTML = `
+    <div class="share-sheet">
+      <h3>לשתף עם הקהילה?</h3>
+      <div class="share-sheet-text"></div>
+      <label class="compose-step"><span>על צעד:</span> <select id="share-sheet-step">${'<option value="0">צעד אפס</option>' + steps.map((st, i) => '<option value="'+(i+1)+'">צעד '+(i+1)+' – '+YL.esc(st.title)+'</option>').join('')}</select></label>
+      <p class="share-sheet-note">השיתוף יופיע לכל חברי הקהילה, בשם שבחרת לרשת. הרשומה שלך נשארת גם ב'הכתיבה שלי'.</p>
+      <div class="share-sheet-btns">
+        <button class="share-sheet-go" id="share-sheet-go">שיתוף</button>
+        <button class="share-sheet-cancel" onclick="document.getElementById('share-sheet').remove()">ביטול</button>
+      </div>
+    </div>`;
+  ov.querySelector('.share-sheet-text').textContent = text;
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  document.body.appendChild(ov);
+  ov.querySelector('#share-sheet-step').value = String(n);
+  ov.querySelector('#share-sheet-go').onclick = async function(){
+    this.disabled = true;
+    const stepNumber = parseInt(ov.querySelector('#share-sheet-step').value, 10);
+    try{
+      await YL.api("/community_posts",{method:"POST",body:JSON.stringify({person_id: myPersonId, content: text, visibility: 'community', step_number: stepNumber})});
+      ov.remove();
+      switchTab('feed');
+      await loadFeed();
+      filterPosts(null);
+      showToast('✅ שותף בקהילה');
+    }catch(e){ this.disabled = false; showToast('השיתוף נכשל, נסו שוב'); }
+  };
+}
+
 function shareTextToFeed(text, stepIndex) {
+  // from "הכתיבה שלי": publish straight away, after a short confirmation
+  if (text && text.trim()) { openShareSheet(text, stepIndex === undefined ? undefined : stepIndex + 1); return; }
   switchTab('feed');
   if (stepIndex !== undefined) {
     chipStep = stepIndex;
@@ -2849,6 +2895,7 @@ function shareTaskToFeed(stepIndex, taskIndex) {
   const key = `${stepIndex}-${taskIndex}`;
   const answer = taskAnswers[key] || '';
   const q = stepTasks[stepIndex][taskIndex];
+  if (answer) { closeModal(); openShareSheet(`💭 ${q}\n\n${answer}`, stepIndex); return; }
   closeModal();
   switchTab('feed');
   chipStep = stepIndex - 1; // stepIndex = the step number (stepTasks[0] is step zero)
