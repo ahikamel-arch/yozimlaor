@@ -960,6 +960,9 @@
   .welcome-box .rules-body { max-height:none; }
   .welcome-select { width:100%; border:1px solid #000; border-radius:999px; padding:12px 14px; font:inherit; font-size:15px; background:#fff; margin-bottom:24px; }
   .welcome-go { width:100%; background:#000; color:#fff; border:0; border-radius:999px; padding:14px; font-size:16px; font-weight:700; cursor:pointer; }
+  .steps-spiral { margin-top:10px; font-size:14px; line-height:1.6; color:#000; background:var(--yl-lavender); padding:10px 12px; }
+  .je-btn { font-size:12px !important; opacity:1 !important; color:#000 !important; border:1px solid #000 !important; border-radius:999px !important; padding:3px 10px !important; background:#fff !important; }
+  .post-own-del { background:#fff; border:1px solid #000; border-radius:999px; padding:2px 10px; font-size:12px; cursor:pointer; margin-inline-start:6px; }
   .steps-count { margin-top:8px; font-weight:700; color:#000; }
   .my-writing-btn { display:block; width:100%; text-align:right; background:#fff; border:1px solid #000; border-radius:16px; padding:16px 18px; margin-bottom:14px; font-size:16px; font-weight:700; color:#000; cursor:pointer; }
   .my-writing-btn span { display:block; font-size:12px; font-weight:400; color:var(--mid); margin-top:4px; }
@@ -1502,6 +1505,7 @@
     <div class="steps-intro">
       <h2>13 הצעדים לריפוי עצמי</h2>
       <p>מפת דרכים של יוצאים לאור — נפגעים למען נפגעים.<br>שלושה יסודות: זהות, שייכות ומשמעות.</p>
+      <p class="steps-spiral">הדרך היא לא קו ישר אלא ספירלה: ההתקדמות בצעדים מחזירה אותנו להתבונן מחדש גם בצעדים קודמים. תמיד אפשר לחזור לצעד שכבר עברנו.</p>
       <p class="steps-count" id="steps-count"></p>
     </div>
     <div class="three-p">
@@ -1981,7 +1985,7 @@ function renderPostEl(p){
       '<span class="post-time">'+timeAgo(p.created_at)+'</span>'+
       (!isSelf?'<button class="admin-del-btn admin-only" style="display:'+(isAdminMode?'':'none')+'" onclick="adminDeleteRealPost(\''+p.id+'\')" title="הסרה (מנהל)">הסרה</button>'+
         '<button class="post-menu-btn" onclick="togglePostMenu(this)">⋯</button><div class="post-dropdown"><button class="dd-item" onclick="openReportSheet(\''+p.id+'\')"><span class="dd-icon"></span>דיווח על השיתוף</button></div>':'')+
-      (isSelf?'<button class="post-menu-btn" onclick="togglePostMenu(this)">⋯</button><div class="post-dropdown"><button class="dd-item danger" onclick="deleteRealPost(\''+p.id+'\')"><span class="dd-icon"></span>מחיקת הפוסט שלי</button></div>':'')+
+      (isSelf?'<button class="post-own-del" onclick="deleteRealPost(\''+p.id+'\')">מחיקה</button>':'')+
     '</div>'+
     '<div class="post-reports admin-only" style="display:none" data-reports></div>'+
     '<div class="post-body"></div>'+
@@ -2044,7 +2048,7 @@ async function loadComments(postId, postEl){
       return '<div class="comment"><div class="comment-av" style="background:linear-gradient(135deg,#8BA888,#4E7A4B);">'+nm.charAt(0)+'</div>'+
         '<div class="comment-bubble"><div class="comment-meta"><span class="comment-name">'+nm+'</span><span class="comment-time">'+timeAgo(c.created_at)+'</span></div>'+
         '<div class="comment-text" data-txt></div></div>'+
-        (canDel?'<button class="comment-delete" onclick="deleteRealComment(\''+c.id+'\',\''+postId+'\')" title="מחיקה"></button>':'')+
+        (canDel?'<button class="comment-delete" onclick="deleteRealComment(\''+c.id+'\',\''+postId+'\')" title="מחיקה">מחיקה</button>':'')+
         '</div>';
     }).join('');
     list.querySelectorAll('[data-txt]').forEach((elx,i)=>{ elx.textContent = comments[i].content; });
@@ -2083,7 +2087,7 @@ async function deleteRealComment(commentId, postId){
 }
 
 async function deleteRealPost(postId){
-  if(!confirm('למחוק את הפוסט?')) return;
+  if(!confirm('למחוק את השיתוף? הוא יירד מהקהילה (מה שכתבת ב"הכתיבה שלי" נשאר).')) return;
   try{
     await YL.api("/community_posts?id=eq."+postId,{method:"DELETE"});
     const el = document.querySelector('.post[data-post-id="'+postId+'"]');
@@ -2318,7 +2322,7 @@ function rulesOnEntry() { // (name kept: it's called after sign-in and after the
         <h2>${t('ברוכה הבאה','ברוך הבא','ברוכים הבאים')}${name ? ', ' + name : ''}</h2>
         <p class="welcome-lead">כאן עובדים על 13 הצעדים – כל אחד בקצב שלו, ולא לבד.</p>
         <dl class="welcome-list">
-          <div><dt>הצעדים</dt><dd>בכל צעד יש הסבר קצר ושאלות לכתיבה. מה ${t('שתכתבי','שתכתוב','שתכתבו')} נשמר ב"הכתיבה שלי", ורק ${t('את רואה','אתה רואה','את/ה רואה')} אותו.</dd></div>
+          <div><dt>הצעדים</dt><dd>בכל צעד יש הסבר קצר ושאלות לכתיבה. מה ${t('שתכתבי','שתכתוב','שתכתבו')} נשמר ב"הכתיבה שלי", ורק ${t('את רואה','אתה רואה','את/ה רואה')} אותו. הדרך לא ליניארית – תמיד אפשר לחזור לצעד קודם.</dd></div>
           <div><dt>שיתופים</dt><dd>כשרוצים, משתפים את הקהילה וקוראים מה אחרים כתבו.</dd></div>
           <div><dt>אני</dt><dd>הצעד ${t('שלך','שלך','שלך')}, הכתיבה ${t('שלך','שלך','שלך')}, וקבוצות פנים אל פנים.</dd></div>
         </dl>
@@ -2471,8 +2475,8 @@ function renderJournalEntries() {
         <span class="journal-entry-date">${dateStr}</span>
         <div style="display:flex;gap:6px;align-items:center">
           ${stepLabel ? `<span class="journal-entry-step">${stepLabel}</span>` : ''}
-          <button class="journal-entry-del" onclick="shareEntryToFeed(event,'${entry.id}')" title="שיתוף בפיד" style="opacity:0.6;color:var(--sage-dark)"></button>
-          <button class="journal-entry-del" onclick="deleteJournalEntry(event,'${entry.id}')"></button>
+          <button class="journal-entry-del je-btn" onclick="shareEntryToFeed(event,'${entry.id}')">שיתוף</button>
+          <button class="journal-entry-del je-btn" onclick="deleteJournalEntry(event,'${entry.id}')">מחיקה</button>
         </div>
       </div>
       ${taskQ ? '<div class="journal-entry-task"></div>' : ''}
@@ -2480,7 +2484,7 @@ function renderJournalEntries() {
     if (taskQ) card.querySelector('.journal-entry-task').textContent = '' + gq(taskQ);
     card.querySelector('.journal-entry-preview').textContent = entry.text;
     card.onclick = (e) => { if (!e.target.classList.contains('journal-entry-del')) openJournalView(entry.id); };
-    list.insertBefore(card, list.firstChild);
+    list.appendChild(card); // newest first (the list comes newest first)
   });
 }
 
@@ -2496,7 +2500,11 @@ async function deleteJournalEntry(e, id) {
   try{
     await YL.api("/journal_entries?id=eq."+id, {method:"DELETE"});
     const idx = journalEntries.findIndex(en => en.id === id);
-    if (idx !== -1) journalEntries.splice(idx, 1);
+    if (idx !== -1) {
+      const en = journalEntries[idx];
+      if (en.taskIndex != null) { const k = (en.stepIndex + 1) + '-' + en.taskIndex; delete taskAnswers[k]; delete taskAnswerIds[k]; }
+      journalEntries.splice(idx, 1);
+    }
     renderJournalEntries();
   }catch(e){ alert('המחיקה נכשלה: '+e.message.slice(0,150)); }
 }
@@ -2908,7 +2916,7 @@ function submitComment(sendBtn) {
       </div>
       <div class="comment-text">${text}</div>
     </div>
-    <button class="comment-delete" onclick="deleteComment(this)" title="מחיקת תגובה"></button>`;
+    <button class="comment-delete" onclick="deleteComment(this)" title="מחיקת תגובה">מחיקה</button>`;
 
   // also show admin delete if admin mode
   if (isAdminMode) {
