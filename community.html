@@ -1427,7 +1427,7 @@
         <textarea class="compose-ta" id="newPostText" placeholder="שתפי את מה שעל ליבך... כאן את בטוחה 🌿"></textarea>
       </div>
       <div class="compose-footer">
-        <label class="compose-step"><span>על צעד:</span> <select id="composeStep" onchange="chipStep = +this.value - 1"></select></label>
+        <label class="compose-step"><span>על צעד:</span> <select id="composeStep" onchange="chipStep = this.value === '' ? null : +this.value - 1"></select></label>
         <button class="step-chip" id="stepChipBtn" style="display:none"></button>
         <button class="btn-share" id="btn-share-post" onclick="addPost()">שיתוף</button>
       </div>
@@ -2237,23 +2237,27 @@ function openShareSheet(text, stepNum) {
     <div class="share-sheet">
       <h3>לשתף עם הקהילה?</h3>
       <div class="share-sheet-text"></div>
-      <label class="compose-step"><span>על צעד:</span> <select id="share-sheet-step">${'<option value="0">צעד אפס</option>' + steps.map((st, i) => '<option value="'+(i+1)+'">צעד '+(i+1)+' – '+YL.esc(st.title)+'</option>').join('')}</select></label>
+      <label class="compose-step"><span>על צעד:</span> <select id="share-sheet-step">${'<option value="">ללא צעד ספציפי</option><option value="0">צעד אפס</option>' + steps.map((st, i) => '<option value="'+(i+1)+'">צעד '+(i+1)+' – '+YL.esc(st.title)+'</option>').join('')}</select></label>
       <p class="share-sheet-note">השיתוף יופיע לכל חברי הקהילה, בשם שבחרת לרשת. הרשומה שלך נשארת גם ב'הכתיבה שלי'.</p>
       <div class="share-sheet-btns">
         <button class="share-sheet-go" id="share-sheet-go">שיתוף</button>
-        <button class="share-sheet-cancel" onclick="document.getElementById('share-sheet').remove()">ביטול</button>
+        <button class="share-sheet-cancel" type="button">ביטול</button>
       </div>
     </div>`;
   ov.querySelector('.share-sheet-text').textContent = text;
-  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  // Close a moment after the tap, so the tap doesn't "fall through" to the link underneath (it took people to the website)
+  const closeSheet = e => { window.__ylLastClose = Date.now(); if (e) { e.preventDefault(); e.stopPropagation(); } ov.style.pointerEvents = 'none'; ov.style.opacity = '0'; setTimeout(() => ov.remove(), 400); };
+  ov.addEventListener('click', e => { if (e.target === ov) closeSheet(e); });
   document.body.appendChild(ov);
-  ov.querySelector('#share-sheet-step').value = String(n);
+  ov.querySelector('.share-sheet-cancel').addEventListener('click', closeSheet);
+  ov.querySelector('#share-sheet-step').value = (stepNum === null) ? '' : String(n);
   ov.querySelector('#share-sheet-go').onclick = async function(){
     this.disabled = true;
-    const stepNumber = parseInt(ov.querySelector('#share-sheet-step').value, 10);
+    const sv = ov.querySelector('#share-sheet-step').value;
+    const stepNumber = sv === '' ? null : parseInt(sv, 10);
     try{
       await YL.api("/community_posts",{method:"POST",body:JSON.stringify({person_id: myPersonId, content: text, visibility: 'community', step_number: stepNumber})});
-      ov.remove();
+      closeSheet();
       switchTab('feed');
       await loadFeed();
       filterPosts(null);
@@ -2264,7 +2268,7 @@ function openShareSheet(text, stepNum) {
 
 function shareTextToFeed(text, stepIndex) {
   // from "הכתיבה שלי": publish straight away, after a short confirmation
-  if (text && text.trim()) { openShareSheet(text, stepIndex === undefined ? undefined : stepIndex + 1); return; }
+  if (text && text.trim()) { openShareSheet(text, stepIndex === undefined ? null : stepIndex + 1); return; }
   switchTab('feed');
   if (stepIndex !== undefined) {
     chipStep = stepIndex;
@@ -3251,11 +3255,16 @@ function cyclePostVisibility() {
   btn.dataset.vis = currentPostVis;
 }
 
+// A tap that closes a sheet can "fall through" to the footer link underneath on phones – ignore footer taps right after a close.
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('.help-footer a');
+  if (a && Date.now() - (window.__ylLastClose || 0) < 700) { e.preventDefault(); e.stopPropagation(); }
+}, true);
 function setComposeStep(n) {
   const sel = document.getElementById('composeStep');
   if (!sel) return;
   if (!sel.options.length) {
-    sel.innerHTML = '<option value="0">צעד אפס</option>' + steps.map((st, i) => '<option value="'+(i+1)+'">צעד '+(i+1)+' – '+YL.esc(st.title)+'</option>').join('');
+    sel.innerHTML = '<option value="">ללא צעד ספציפי</option><option value="0">צעד אפס</option>' + steps.map((st, i) => '<option value="'+(i+1)+'">צעד '+(i+1)+' – '+YL.esc(st.title)+'</option>').join('');
   }
   sel.value = String(n);
   chipStep = n - 1;
@@ -3268,7 +3277,7 @@ function cycleStep() {
 async function addPost() {
   const text = document.getElementById('newPostText').value.trim();
   if (!text) return;
-  const stepNum = chipStep + 1;
+  const stepNum = chipStep === null ? null : chipStep + 1;
   const vis = 'community'; // shares are for the community; private writing is in "הכתיבה שלי"
   const btn = document.getElementById('btn-share-post');
   btn.disabled = true;
