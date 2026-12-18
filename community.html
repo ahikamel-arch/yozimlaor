@@ -912,6 +912,9 @@
   .react-btn .react-n { font-weight:700; }
   .react-btn.mine { border:2px solid #000; background:var(--yl-green); }
   .journal-entry-task { font-size:12px; font-weight:700; color:#000; margin-bottom:4px; }
+  .filter-label { font-size:12px; color:var(--mid); padding:4px 20px 0; }
+  .compose-step { display:flex; align-items:center; gap:6px; font-size:13px; color:#000; min-width:0; flex:1; }
+  .compose-step select { flex:1; min-width:0; border:1px solid #000; border-radius:999px; padding:8px 10px; background:#fff; font:inherit; font-size:13px; }
   .steps-count { margin-top:8px; font-weight:700; color:#000; }
   .my-writing-btn { display:block; width:100%; text-align:right; background:#fff; border:1px solid #000; border-radius:16px; padding:16px 18px; margin-bottom:14px; font-size:16px; font-weight:700; color:#000; cursor:pointer; }
   .my-writing-btn span { display:block; font-size:12px; font-weight:400; color:var(--mid); margin-top:4px; }
@@ -1403,20 +1406,11 @@
     </div>
 
     <!-- FILTER BAR -->
+    <div class="filter-label">הצגת שיתופים מ:</div>
     <div class="filter-bar-wrap">
       <div class="filter-bar" id="filter-bar">
         <button class="filter-btn all-btn active" onclick="filterPosts(null, this)">כל השיתופים</button>
       </div>
-    </div>
-
-    <div class="step-tracker" onclick="switchTab('steps')">
-      <div class="step-orb" id="st-orb">0</div>
-      <div class="st-text">
-        <div class="st-label">הצעד שלך כרגע</div>
-        <div class="st-title" id="st-title">צעד אפס</div>
-        <div class="st-short" id="st-short"></div>
-      </div>
-      <div class="st-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg></div>
     </div>
 
     <div class="compose-box">
@@ -1425,10 +1419,8 @@
         <textarea class="compose-ta" id="newPostText" placeholder="שתפי את מה שעל ליבך... כאן את בטוחה 🌿"></textarea>
       </div>
       <div class="compose-footer">
-        <button class="step-chip" id="stepChipBtn" onclick="cycleStep()">🌿 צעד 4 — לקיחת אחריות</button>
-        <div class="compose-vis-wrap">
-          <button class="compose-vis-btn" id="compose-vis-btn" onclick="cyclePostVisibility()" title="שנה/י נראות">👥</button>
-        </div>
+        <label class="compose-step"><span>על צעד:</span> <select id="composeStep" onchange="chipStep = +this.value - 1"></select></label>
+        <button class="step-chip" id="stepChipBtn" style="display:none"></button>
         <button class="btn-share" id="btn-share-post" onclick="addPost()">שיתוף</button>
       </div>
     </div>
@@ -1930,11 +1922,12 @@ function renderPostEl(p){
   const el = document.createElement('div');
   el.className='post';
   el.dataset.postId = p.id;
+  if (p.step_number != null) el.dataset.step = p.step_number;
   el.innerHTML =
     '<div class="post-head">'+
       '<div class="av" style="background:linear-gradient(135deg,#8BA888,#4E7A4B);width:40px;height:40px;font-size:15px;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;">'+initial+'</div>'+
       '<div class="pi"><h4>'+name+' ✨</h4>'+(p.step_number!=null?'<div class="post-pill">🌿 '+(p.step_number===0?'צעד אפס':'צעד '+p.step_number)+'</div>':'')+'</div>'+
-      '<span class="post-vis-badge '+cfg.cls+'">'+cfg.badge+'</span>'+
+      (p.visibility==='private'?'<span class="post-vis-badge private">🔒 פרטי</span>':'')+
       '<span class="post-time">'+timeAgo(p.created_at)+'</span>'+
       (isSelf?'<button class="post-menu-btn" onclick="togglePostMenu(this)">⋯</button><div class="post-dropdown"><button class="dd-item danger" onclick="deleteRealPost(\''+p.id+'\')"><span class="dd-icon">🗑️</span>מחיקת הפוסט שלי</button></div>':'')+
     '</div>'+
@@ -2230,7 +2223,7 @@ function shareTextToFeed(text, stepIndex) {
   if (stepIndex !== undefined) {
     chipStep = stepIndex;
     const s = stepAt(stepIndex);
-    if (s) document.getElementById('stepChipBtn').textContent = stepIndex === -1 ? '🌿 צעד אפס' : `🌿 צעד ${stepIndex + 1} — ${s.title}`;
+    if (s) document.getElementById('stepChipBtn').textContent = stepIndex === -1 ? '🌿 צעד אפס' : `🌿 צעד ${stepIndex + 1} — ${s.title}`; filterPosts(chipStep + 1); // show that step's shares, the new one goes there too
   }
   const ta = document.getElementById('newPostText');
   ta.value = text;
@@ -2448,8 +2441,7 @@ function refreshStepUI() {
   set('st-title', label);
   set('st-short', s.short || '');
   chipStep = CURRENT_STEP - 1;
-  const chip = document.getElementById('stepChipBtn');
-  if (chip) chip.textContent = CURRENT_STEP === 0 ? '🌿 צעד אפס' : `🌿 צעד ${CURRENT_STEP} — ${s.title}`;
+  setComposeStep(CURRENT_STEP);
   renderSteps();
   renderJourney();
 }
@@ -2861,7 +2853,7 @@ function shareTaskToFeed(stepIndex, taskIndex) {
   switchTab('feed');
   chipStep = stepIndex - 1; // stepIndex = the step number (stepTasks[0] is step zero)
   const s = stepAt(stepIndex - 1);
-  if (s) document.getElementById('stepChipBtn').textContent = stepIndex === 0 ? '🌿 צעד אפס' : `🌿 צעד ${stepIndex} — ${s.title}`;
+  if (s) document.getElementById('stepChipBtn').textContent = stepIndex === 0 ? '🌿 צעד אפס' : `🌿 צעד ${stepIndex} — ${s.title}`; filterPosts(chipStep + 1); // show that step's shares, the new one goes there too
   const ta = document.getElementById('newPostText');
   ta.value = answer || `💭 ${q}\n\n`;
   ta.focus();
@@ -3064,11 +3056,13 @@ function sendAdminNote() {
 
 function buildFilterBar() {
   const bar = document.getElementById('filter-bar');
+  { const z = document.createElement('button'); z.className = 'filter-btn'; z.textContent = 'צעד אפס'; z.dataset.step = '0'; z.onclick = () => filterPosts(0, z); bar.appendChild(z); }
   steps.forEach((s, i) => {
     const btn = document.createElement('button');
     btn.className = 'filter-btn';
     btn.textContent = `צעד ${i + 1}`;
     btn.title = s.title;
+    btn.dataset.step = String(i + 1);
     btn.onclick = () => filterPosts(i + 1, btn);
     bar.appendChild(btn);
   });
@@ -3081,7 +3075,7 @@ function filterPosts(stepNum, btnEl) {
     btnEl.classList.add('active');
   } else if (stepNum !== null) {
     const bar = document.getElementById('filter-bar');
-    const target = [...bar.querySelectorAll('.filter-btn')].find(b => b.textContent === `צעד ${stepNum}`);
+    const target = bar.querySelector('.filter-btn[data-step="'+stepNum+'"]');
     if (target) { target.classList.add('active'); target.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }
   } else {
     document.querySelector('.all-btn').classList.add('active');
@@ -3094,6 +3088,7 @@ function filterPosts(stepNum, btnEl) {
   });
   const empty = document.getElementById('empty-state');
   visible === 0 ? empty.classList.add('visible') : empty.classList.remove('visible');
+  setComposeStep(stepNum === null ? CURRENT_STEP : stepNum); // looking at step N -> a new share goes to step N
   document.getElementById('tab-feed').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -3172,7 +3167,7 @@ function openShareFromModal() {
   switchTab('feed');
   const s = stepAt(currentModalStep);
   chipStep = currentModalStep;
-  document.getElementById('stepChipBtn').textContent = currentModalStep < 0 ? '🌿 צעד אפס' : `🌿 צעד ${currentModalStep + 1} — ${s.title}`;
+  document.getElementById('stepChipBtn').textContent = currentModalStep < 0 ? '🌿 צעד אפס' : `🌿 צעד ${currentModalStep + 1} — ${s.title}`; filterPosts(chipStep + 1); // show that step's shares, the new one goes there too
   document.getElementById('newPostText').focus();
 }
 
@@ -3209,16 +3204,25 @@ function cyclePostVisibility() {
   btn.dataset.vis = currentPostVis;
 }
 
+function setComposeStep(n) {
+  const sel = document.getElementById('composeStep');
+  if (!sel) return;
+  if (!sel.options.length) {
+    sel.innerHTML = '<option value="0">צעד אפס</option>' + steps.map((st, i) => '<option value="'+(i+1)+'">צעד '+(i+1)+' – '+YL.esc(st.title)+'</option>').join('');
+  }
+  sel.value = String(n);
+  chipStep = n - 1;
+}
 function cycleStep() {
   chipStep = (chipStep + 1) % 12;
-  document.getElementById('stepChipBtn').textContent = `🌿 צעד ${chipStep + 1} — ${steps[chipStep].title}`;
+  document.getElementById('stepChipBtn').textContent = `🌿 צעד ${chipStep + 1} — ${steps[chipStep].title}`; setComposeStep(chipStep + 1);
 }
 
 async function addPost() {
   const text = document.getElementById('newPostText').value.trim();
   if (!text) return;
   const stepNum = chipStep + 1;
-  const vis = currentPostVis;
+  const vis = 'community'; // shares are for the community; private writing is in "הכתיבה שלי"
   const btn = document.getElementById('btn-share-post');
   btn.disabled = true;
   try{
