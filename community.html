@@ -48,7 +48,7 @@
       box-shadow: 0 0 60px rgba(0,0,0,0.15);
     }
     /* position:fixed מתעלם מהמסגרת למעלה - צריך למרכז אותם בנפרד לאותו רוחב בדיוק */
-    .bottom-nav, .help-footer {
+    .help-footer {
       max-width: 480px;
       margin: 0 auto;
       right: 0; left: 0;
@@ -133,7 +133,14 @@
   }
 
   /* APP */
-  #screen-app { background: var(--cream); flex-direction: column; padding-bottom: 108px; }
+  #screen-app { background: var(--cream); flex-direction: column; padding-bottom: 44px; }
+  /* the logo bar + the main nav stay at the top together */
+  .app-head { position: sticky; top: 0; z-index: 100; background: #fff; }
+  .app-head .top-nav { background: #fff; }
+  .app-head .top-bar { position: static; }
+  .bottom-nav.top-nav { position: static; bottom: auto; border-top: 0; border-bottom: 1px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,0.04); padding: 4px 6px; }
+  .top-nav .nav-btn { flex-direction: row; justify-content: center; gap: 6px; font-size: 13px; padding: 6px 4px; }
+  .top-nav .nav-icon-wrap { width: 28px; height: 28px; }
 
   .top-bar {
     background: var(--warm-white); padding: 14px 20px;
@@ -1400,12 +1407,29 @@
 
 <!-- APP -->
 <div id="screen-app" class="screen">
+  <div class="app-head">
   <div class="top-bar">
     <div class="top-logo">יוצ<em>א</em>ים לאור</div>
     <div class="top-right">
       <a id="staff-return-btn" href="referrals.html" style="display:none;text-decoration:none;background:var(--sage-soft,rgba(139,168,136,0.15));color:var(--sage-dark);border-radius:16px;padding:6px 12px;font-size:12px;font-weight:700;white-space:nowrap">🛠 מסוף ניהול</a>
       <button class="avatar-sm" onclick="switchTab('profile')">מ</button>
     </div>
+  </div>
+  <!-- MAIN NAV (top, under the logo) -->
+  <div class="bottom-nav top-nav">
+    <button class="nav-btn active" onclick="switchTab('steps')" id="nav-steps">
+      <div class="nav-icon-wrap"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg></div>
+      הצעדים
+    </button>
+    <button class="nav-btn" onclick="switchTab('feed')" id="nav-feed">
+      <div class="nav-icon-wrap"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg></div>
+      שיתופים
+    </button>
+    <button class="nav-btn" onclick="switchTab('profile')" id="nav-profile">
+      <div class="nav-icon-wrap"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>
+      אני
+    </button>
+  </div>
   </div>
 
   <!-- GUEST BANNER -->
@@ -1654,21 +1678,6 @@
     </a>
   </div>
 
-  <!-- BOTTOM NAV -->
-  <div class="bottom-nav">
-    <button class="nav-btn active" onclick="switchTab('steps')" id="nav-steps">
-      <div class="nav-icon-wrap"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg></div>
-      הצעדים
-    </button>
-    <button class="nav-btn" onclick="switchTab('feed')" id="nav-feed">
-      <div class="nav-icon-wrap"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg></div>
-      שיתופים
-    </button>
-    <button class="nav-btn" onclick="switchTab('profile')" id="nav-profile">
-      <div class="nav-icon-wrap"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>
-      אני
-    </button>
-  </div>
 </div>
 
 <!-- ADMIN NOTE MODAL -->
