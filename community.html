@@ -1622,7 +1622,7 @@
           <div class="request-row">
             <input class="request-input" id="request-type" type="text" placeholder="סוג קבוצה מועדף (נשים / גברים / מעורב)..." maxlength="60">
           </div>
-          <div class="request-note">הבקשה תגיע לצוות יוצאים לאור יחד עם פרטי הקשר שלך, כדי שנוכל לחזור אלייך. היא לא מופיעה לחברי הקהילה.</div>
+          <div class="request-note" id="request-contact-note">הבקשה תגיע לצוות יוצאים לאור יחד עם פרטי הקשר שלך, כדי שנוכל לחזור אלייך. היא לא מופיעה לחברי הקהילה.</div>
         </div>
         <div class="request-thanks" id="request-thanks">✅ תודה! הבקשה נשלחה לצוות. נעדכן כשתיפתח קבוצה באזורך 🌿</div>
       </div>
@@ -1770,6 +1770,7 @@ async function checkStaffReturnButton(){
   try{
     const user = await YL.getUser();
     const roles = await YL.api("/staff_roles?auth_user_id=eq."+user.id+"&select=role");
+    fillRequestContact();
     if(roles && roles.length) document.getElementById('staff-return-btn').style.display='inline-block';
     // "מצב מנהל" only for system admins (the database allows deleting others' posts only to them)
     if(roles && roles.some(r=>r.role==='מנהל/ת מערכת')) document.getElementById('admin-toggle-row').style.display='';
@@ -2497,6 +2498,16 @@ function refreshStepUI() {
 
 // ============ BULLETIN BOARD ============
 
+// Show who the request comes from and where we'll get back to them (from the member's card in the system)
+function fillRequestContact() {
+  const me = myPersonRow || {};
+  const el = document.getElementById('request-contact-note');
+  if (!el) return;
+  const where = [me.phone, me.email].filter(Boolean).join(' · ');
+  el.textContent = where
+    ? 'הבקשה תגיע לצוות עם השם שלך ופרטי הקשר שלך (' + where + '), כדי שנחזור אליך. היא לא מופיעה לחברי הקהילה.'
+    : 'הבקשה תגיע לצוות עם השם שלך. היא לא מופיעה לחברי הקהילה.';
+}
 async function submitGroupRequest() {
   const loc = document.getElementById('request-location').value.trim();
   const kind = document.getElementById('request-type').value.trim();
