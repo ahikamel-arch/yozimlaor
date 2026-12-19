@@ -197,13 +197,11 @@ const YL = (function(){
       {href:"activities.html", label:"פעילויות", show: has("רכז/ת קבוצות")},
       {href:"content.html", label:"תוכן", show: has("רכז/ת תוכן")},
       {href:"site-inquiries.html", label:"פניות מהאתר", show: roles.length>0},
-      {href:"tasks.html", label:"משימות ולוח שנה", show: isAdmin},
-      {href:"community.html", label:"רשת קהילתית", show: true}
+      {href:"tasks.html", label:"משימות ולוח שנה", show: isAdmin}
     ];
     container.innerHTML = modules
       .filter(m=>m.show)
-      .map(m=>'<a href="'+m.href+'"'+(current===m.href?' class="active"':'')+'>'+m.label+'</a>').join('')
-      + '<button type="button" onclick="YL.showMyCalendarLink()" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:10px 18px">📅 היומן שלי</button>';
+      .map(m=>'<a href="'+m.href+'"'+(current===m.href?' class="active"':'')+'>'+m.label+'</a>').join('');
     container.classList.remove("hidden");
   }
 
