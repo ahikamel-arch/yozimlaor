@@ -972,6 +972,8 @@
   .journal-compose-btns .pub-switch { width:100%; }
   .journal-compose-btns .pub-hint { margin:0 0 6px; }
   .journal-date-label { white-space:nowrap; }
+  .signout-row { text-align:center; padding:8px 20px 28px; }
+  .signout-btn { background:none; border:0; font:inherit; font-size:14px; color:#555; text-decoration:underline; cursor:pointer; padding:8px; }
   .journal-compose-top { gap:10px; }
   .journal-compose-top .journal-step-sel { flex:1 1 auto; min-width:0; max-width:100%; }
   .task-save-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:8px; }
@@ -1468,7 +1470,6 @@ if(location.hostname==="app.yozimlaor.org.il"){location.replace("https://communi
   <div class="top-bar">
     <div class="top-logo">יוצ<em>א</em>ים לאור</div>
     <div class="top-right">
-      <a id="staff-return-btn" href="referrals.html" style="display:none;text-decoration:none;background:var(--sage-soft,rgba(139,168,136,0.15));color:var(--sage-dark);border-radius:16px;padding:6px 12px;font-size:12px;font-weight:700;white-space:nowrap">מסוף ניהול</a>
       <button class="avatar-sm" onclick="switchTab('profile')">מ</button>
     </div>
   </div>
@@ -1719,11 +1720,12 @@ if(location.hostname==="app.yozimlaor.org.il"){location.replace("https://communi
           <div class="request-row">
             <input class="request-input" id="request-type" type="text" placeholder="סוג קבוצה מועדף (נשים / גברים / מעורב)..." maxlength="60">
           </div>
-          <div class="request-note" id="request-contact-note">הבקשה תגיע לצוות יוצאים לאור יחד עם פרטי הקשר שלך, כדי שנוכל לחזור אלייך. היא לא מופיעה לחברי הקהילה.</div>
+          <div class="request-note" id="request-contact-note">הבקשה תגיע לצוות יוצאים לאור יחד עם פרטי הקשר שלך, כדי שנוכל ליצור איתך קשר. היא לא מופיעה לחברי הקהילה.</div>
         </div>
         <div class="request-thanks" id="request-thanks">תודה! הבקשה נשלחה לצוות. נעדכן כשתיפתח קבוצה באזורך </div>
       </div>
     </div>
+    <div class="signout-row"><button type="button" class="signout-btn" onclick="signOutCommunity()">יציאה מהחשבון</button></div>
   </div>
 
   <!-- HELP FOOTER -->
@@ -1856,7 +1858,6 @@ async function checkStaffReturnButton(){
     const user = await YL.getUser();
     const roles = await YL.api("/staff_roles?auth_user_id=eq."+user.id+"&select=role");
     fillRequestContact();
-    if(roles && roles.length) document.getElementById('staff-return-btn').style.display='inline-block';
     // "מצב מנהל" only for system admins (the database allows deleting others' posts only to them)
     if(roles && roles.some(r=>r.role==='מנהל/ת מערכת')) document.getElementById('admin-toggle-row').style.display='';
   }catch(e){}
@@ -1935,6 +1936,11 @@ async function submitSetPassword(){
   document.documentElement.classList.remove('yl-boot');
 })();
 
+function signOutCommunity(){
+  if(!confirm('לצאת מהחשבון במכשיר הזה? בכניסה הבאה צריך מייל וסיסמה.')) return;
+  YL.logout();
+  location.replace(location.pathname);
+}
 function showWelcome(){
   const h = new Date().getHours();
   const hello = h>=5&&h<12 ? 'בוקר טוב' : h>=12&&h<17 ? 'צהריים טובים' : h>=17&&h<22 ? 'ערב טוב' : 'לילה טוב';
