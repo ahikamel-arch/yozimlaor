@@ -2891,7 +2891,7 @@ function fillRequestContact() {
   if (!el) return;
   const where = [me.phone, me.email].filter(Boolean).join(' · ');
   el.textContent = where
-    ? 'הבקשה תגיע לצוות עם השם שלך ופרטי הקשר שלך (' + where + '), כדי שנחזור אליך. היא לא מופיעה לחברי הקהילה.'
+    ? 'הבקשה תגיע לצוות עם השם שלך ופרטי הקשר שלך (' + where + '), כדי שנוכל ליצור איתך קשר. היא לא מופיעה לחברי הקהילה.'
     : 'הבקשה תגיע לצוות עם השם שלך. היא לא מופיעה לחברי הקהילה.';
 }
 async function submitGroupRequest() {
