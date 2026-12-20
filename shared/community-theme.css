@@ -199,3 +199,7 @@ body,#screen-app{background:var(--paper)!important}
 .landing-pillars .lp:nth-child(2){background:var(--yl-lavender)!important}
 .landing-pillars .lp:nth-child(3){background:var(--yl-lime)!important}
 .lp-label{font-size:13px!important;font-weight:700}
+/* step filter: all the steps fit – wrap into rows instead of a hidden sideways scroll */
+.filter-bar-wrap{overflow:visible!important}
+.filter-bar{flex-wrap:wrap!important;width:auto!important;max-width:100%;overflow:visible!important;gap:8px!important;padding-bottom:0!important}
+.filter-bar .filter-btn{flex:0 0 auto}

@@ -1533,7 +1533,7 @@ if(location.hostname==="app.yozimlaor.org.il"){location.replace("https://communi
     <div id="feed-posts">
       <div class="empty-state" id="empty-state">
         <div class="es-icon"></div>
-        <p>אין עדיין שיתופים בצעד זה.<br>היה הראשון לשתף!</p>
+        <p>אין עדיין שיתופים בצעד זה.</p>
       </div>
     </div>
   </div>
@@ -2336,7 +2336,7 @@ function applyGenderText() {
 
   // Empty state
   const emptyP = document.querySelector('.empty-state p');
-  if (emptyP) emptyP.textContent = t('אין עדיין שיתופים בצעד זה.\nהיי הראשונה לשתף!', 'אין עדיין שיתופים בצעד זה.\nהיה הראשון לשתף!', 'אין עדיין שיתופים בצעד זה.\nהיה/י הראשון/ה לשתף!');
+  if (emptyP) emptyP.textContent = t('אין עדיין שיתופים בצעד זה.\nאפשר להיות הראשונה לשתף.', 'אין עדיין שיתופים בצעד זה.\nאפשר להיות הראשון לשתף.', 'אין עדיין שיתופים בצעד זה.');
 
   updateProfileDisplay();
 }
