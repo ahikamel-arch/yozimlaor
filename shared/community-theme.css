@@ -5,7 +5,7 @@
    ═══════════════════════════════════════════════════════════ */
 
 /* The site's licensed fonts come from the website (not kept in this public repo); free look-alikes until then. */
-@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;700&family=Rubik:wght@500;700&display=swap');
+700&family=Rubik:wght@500;700&display=swap');
 @font-face{font-family:'YL heading';src:url('https://new.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/heading.woff2') format('woff2'),url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/heading.woff2') format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:'YL body';src:url('https://new.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/body.woff2') format('woff2'),url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/body.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'YL body';src:url('https://new.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/body-bold.woff2') format('woff2'),url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/body-bold.woff2') format('woff2');font-weight:700;font-display:swap}

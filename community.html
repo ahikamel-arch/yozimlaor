@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>יוצאים לאור – קהילת צמיחה</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&family=Frank+Ruhl+Libre:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --cream: #fbfcfe;
@@ -973,6 +971,8 @@
   .journal-compose-btns .pub-hint { margin:0 0 6px; }
   .journal-date-label { white-space:nowrap; }
   .signout-row { text-align:center; padding:8px 20px 28px; }
+  .legal-links { text-align:center; font-size:12px; color:#555; padding:4px 20px 24px; }
+  .legal-links a { color:#555; }
   .signout-btn { background:none; border:0; font:inherit; font-size:14px; color:#555; text-decoration:underline; cursor:pointer; padding:8px; }
   .journal-compose-top { gap:10px; }
   .journal-compose-top .journal-step-sel { flex:1 1 auto; min-width:0; max-width:100%; }
@@ -1363,6 +1363,7 @@ if(location.hostname==="app.yozimlaor.org.il"){location.replace("https://communi
   <button class="btn-enter" onclick="showCommunityLogin()">כניסה לקהילה</button>
   <div class="landing-join">הרשת פתוחה לחברות ולחברי הקהילה שהכרנו.<br>עוד לא בקהילה? <a href="https://www.yozimlaor.org.il/?join=network#join-activity">להצטרפות ←</a></div>
   <div class="landing-safety">אנונימיות מלאה. שמך האמיתי לא נדרש. התוכן נגיש לחברי הקהילה בלבד.</div>
+  <div class="legal-links"><a href="https://www.yozimlaor.org.il/terms/" target="_blank" rel="noopener">תקנון</a> · <a href="https://www.yozimlaor.org.il/privacy/" target="_blank" rel="noopener">פרטיות</a> · <a href="https://www.yozimlaor.org.il/accessibility/" target="_blank" rel="noopener">נגישות</a></div>
 </div>
 
 <!-- WELCOME (every time a signed-in member opens the app): a quiet threshold, then "כניסה" -->
@@ -1726,6 +1727,7 @@ if(location.hostname==="app.yozimlaor.org.il"){location.replace("https://communi
       </div>
     </div>
     <div class="signout-row"><button type="button" class="signout-btn" onclick="signOutCommunity()">יציאה מהחשבון</button></div>
+    <div class="legal-links"><a href="https://www.yozimlaor.org.il/terms/" target="_blank" rel="noopener">תקנון</a> · <a href="https://www.yozimlaor.org.il/privacy/" target="_blank" rel="noopener">פרטיות</a> · <a href="https://www.yozimlaor.org.il/accessibility/" target="_blank" rel="noopener">נגישות</a></div>
   </div>
 
   <!-- HELP FOOTER -->
