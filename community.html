@@ -1402,8 +1402,8 @@ if(location.hostname==="app.yozimlaor.org.il"){location.replace("https://communi
 <div id="screen-setpass" class="screen">
   <div style="max-width:340px;margin:auto;padding:32px 24px;width:100%">
     <div class="setup-hero-logo" style="text-align:center;margin-bottom:24px">יוצ<em>א</em>ים לאור</div>
-    <h2 style="text-align:center;margin-bottom:8px">ברוך/ה הבא/ה לקהילה</h2>
-    <p style="text-align:center;color:var(--mid);font-size:13px;margin-bottom:24px">קודם כל, נקבע סיסמה אישית לכניסות הבאות</p>
+    <h2 id="sp-title" style="text-align:center;margin-bottom:8px">ברוכים הבאים לקהילה</h2>
+    <p id="sp-sub" style="text-align:center;color:var(--mid);font-size:13px;margin-bottom:24px">קודם כל, נקבע סיסמה אישית לכניסות הבאות</p>
     <div class="form-group">
       <label class="form-label">סיסמה חדשה</label>
       <input class="form-input" id="sp-pass1" type="password" autocomplete="new-password">
@@ -1888,7 +1888,7 @@ async function forgotPassword(){
     if(!res.ok) throw new Error();
     alert('אם הכתובת הזו רשומה במערכת, נשלח אליה מייל עם קישור לקביעת סיסמה חדשה. יש לבדוק גם בספאם.');
   }catch(e){
-    alert('השליחה נכשלה, נסה/י שוב בעוד רגע.');
+    alert('השליחה נכשלה. נסו שוב בעוד רגע.');
   }
 }
 
@@ -1899,13 +1899,17 @@ async function submitSetPassword(){
   if(p1!==p2){ errEl.textContent='הסיסמאות לא תואמות'; errEl.style.display='block'; return; }
   const btn=document.getElementById('sp-btn'); btn.disabled=true;
   try{
-    await YL.setPassword(p1);
+    try{ await YL.setPassword(p1); }
+    catch(e){ if(!/same_password/.test(e.message||'')) throw e; } // the same password as before – it's already set, just go on
     const user = await YL.getUser();
     try{ await YL.api("/persons?community_auth_user_id=eq."+user.id,{method:"PATCH",body:JSON.stringify({account_activated:true})}); }catch(e){}
     document.querySelectorAll('.screen.active').forEach(s=>s.classList.remove('active'));
     await afterCommunityAuth();
   }catch(e){
-    errEl.textContent='שמירת הסיסמה נכשלה: '+e.message.slice(0,150);
+    const m=e.message||'';
+    errEl.textContent = /weak_password/.test(m) ? 'הסיסמה חלשה מדי. כדאי לבחור סיסמה ארוכה יותר, עם אותיות ומספרים.'
+      : /expired|invalid|jwt|401|403/i.test(m) ? 'הקישור מהמייל כבר לא בתוקף. אפשר לבקש קישור חדש במסך הכניסה ("שכחתי סיסמה").'
+      : 'שמירת הסיסמה לא הצליחה. נסו שוב בעוד רגע.';
     errEl.style.display='block';
   }
   btn.disabled=false;
@@ -1921,6 +1925,10 @@ async function submitSetPassword(){
       history.replaceState(null, '', location.pathname + location.search); // מנקים את הטוקנים מה-URL הגלוי
       await YL.setSessionFromTokens(at, rt);
       document.querySelectorAll('.screen.active').forEach(s=>s.classList.remove('active'));
+      if(hp.get('type')==='recovery'){
+        document.getElementById('sp-title').textContent='קביעת סיסמה חדשה';
+        document.getElementById('sp-sub').textContent='בחרו סיסמה לכניסות הבאות';
+      }
       document.getElementById('screen-setpass').classList.add('active');
       document.documentElement.classList.remove('yl-boot');
       return;
