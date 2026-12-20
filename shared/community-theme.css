@@ -193,3 +193,9 @@ body,#screen-app{background:var(--paper)!important}
 .wl-quote{margin:0 0 34px;padding:18px 20px;background:var(--yl-pink);border-right:4px solid var(--plum);text-align:right;
   font-size:16px;line-height:1.75;color:#000}
 .wl-go{min-width:200px}
+/* landing: the three foundations in the same colors as in the steps tab */
+.lp{border:0!important;border-radius:0!important;padding:14px 18px!important}
+.landing-pillars .lp:nth-child(1){background:var(--yl-green)!important}
+.landing-pillars .lp:nth-child(2){background:var(--yl-lavender)!important}
+.landing-pillars .lp:nth-child(3){background:var(--yl-lime)!important}
+.lp-label{font-size:13px!important;font-weight:700}
