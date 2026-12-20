@@ -1339,6 +1339,8 @@
 </style>
 <script src="shared/core.js"></script>
 <link rel="stylesheet" href="shared/community-theme.css">
+<script>/* the network lives at its own address now: the old one (app.yozimlaor.org.il/community.html) sends people there, with any sign-in link details kept */
+if(location.hostname==="app.yozimlaor.org.il"){location.replace("https://community.yozimlaor.org.il/"+location.search+location.hash);}</script>
 <script>try{var _s=JSON.parse(localStorage.getItem("yl-session")||"null");if(_s&&_s.access_token)document.documentElement.classList.add("yl-boot")}catch(e){}</script>
 </head>
 <body>
@@ -1877,7 +1879,7 @@ async function forgotPassword(){
   const email = document.getElementById('cl-email').value.trim();
   if(!email){ alert('נא למלא קודם את כתובת המייל בשדה למעלה, ואז ללחוץ שוב על "שכחתי סיסמה"'); return; }
   try{
-    const res = await fetch(YL.SUPABASE_URL+"/auth/v1/recover",{
+    const res = await fetch(YL.SUPABASE_URL+"/auth/v1/recover?redirect_to="+encodeURIComponent("https://community.yozimlaor.org.il/"),{
       method:"POST",
       headers:{apikey:YL.SUPABASE_KEY,"Content-Type":"application/json"},
       body:JSON.stringify({email:email})
