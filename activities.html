@@ -25,6 +25,12 @@
   .site-box legend{font-weight:700;font-size:13px;padding:0 6px}
   .site-box .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0;cursor:pointer}
   .site-box .chk input{width:auto}
+.plan-dates{display:flex;flex-direction:column;gap:4px;margin:6px 0 4px}
+.plan-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.plan-row .plan-date{flex:1;min-width:150px;font-size:14px}
+.plan-row small{color:var(--ink-soft)}
+.plan-row .btn-ghost{font-size:12px;padding:4px 10px}
+.plan-row.is-skipped .plan-date{text-decoration:line-through;color:var(--ink-soft)}
 </style>
 <link rel="stylesheet" href="shared/theme.css">
 </head>
@@ -572,8 +578,8 @@
     const act = activities.find(a=>a.id===activityId) || {};
 
     if(!sessions.length){
-      area.innerHTML = '<p style="font-size:13px;color:var(--ink-soft);margin-bottom:12px">אין עדיין מפגשים.</p>' + genToolsHtml(activityId, act);
-      wireGenTools(activityId, area, act);
+      area.innerHTML = genToolsHtml(activityId, act, false);
+      wireGenTools(activityId, area, act, []);
       return;
     }
 
@@ -589,7 +595,7 @@
         sessions.map(s=>'<option value="'+s.id+'"'+(s.id===selId?' selected':'')+'>'+(s.session_date?fmtDate(s.session_date):'ללא תאריך')+(s.location?' · '+esc(s.location):'')+'</option>').join('')+
       '</select></div>'+
       '<div data-sess-panel="'+activityId+'"></div>'+
-      genToolsHtml(activityId, act);
+      genToolsHtml(activityId, act, true);
 
     area.innerHTML = html;
 
@@ -598,24 +604,98 @@
       renderSessionPanel(activityId, area, sessions.find(s=>s.id===this.value));
     };
     renderSessionPanel(activityId, area, sessions.find(s=>s.id===selId));
-    wireGenTools(activityId, area, act);
+    wireGenTools(activityId, area, act, sessions);
   }
 
-  function genToolsHtml(activityId, act){
-    return '<details style="margin-top:16px"><summary style="cursor:pointer;color:var(--primary);font-size:13px;font-weight:700">כלים נוספים ליצירת מפגשים</summary>'+
-      '<div style="margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:10px">'+
-        '<p style="font-size:13px;font-weight:700;margin-bottom:8px">🗓 יצירת מפגשים אוטומטית'+
-          (act.day_of_week?' (כל יום '+act.day_of_week+(act.frequency?', '+act.frequency:'')+')':' (לא הוגדר יום קבוע לפעילות)')+'</p>'+
+  // ═══ Planning sessions: a rhythm (day, weekly / every two weeks, from a date, how many), shown as a list of dates.
+  // In the list: skip a date (the rhythm goes on, the count stays), or add a meeting the week after (the rhythm
+  // continues from it), or add any single date. Then one click creates them all.
+  function genToolsHtml(activityId, act, hasSessions){
+    const days=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+    const body =
+      '<div class="plan-box" data-plan="'+activityId+'">'+
         '<div class="row2" style="margin-bottom:8px">'+
-          '<input type="date" data-gen-start="'+activityId+'">'+
-          '<input inputmode="numeric" data-gen-count="'+activityId+'" placeholder="כמה מפגשים ליצור" value="'+(act.planned_session_count||'')+'">'+
+          '<div><label style="font-size:11px;color:var(--ink-soft)">יום</label><select data-plan-day>'+days.map(d=>'<option'+(act.day_of_week===d?' selected':'')+'>'+d+'</option>').join('')+'</select></div>'+
+          '<div><label style="font-size:11px;color:var(--ink-soft)">תדירות</label><select data-plan-step><option value="7">כל שבוע</option><option value="14"'+(act.frequency!=="שבועי"?' selected':'')+'>אחת לשבועיים</option></select></div>'+
         '</div>'+
-        '<button type="button" class="btn-line" data-generate-sessions="'+activityId+'" style="padding:8px 16px;font-size:13px">יצירת המפגשים</button>'+
-      '</div>'+
-      '<div style="margin-top:12px"><p style="font-size:13px;font-weight:700;margin-bottom:8px">או הוספת מפגש בודד</p>'+
-        '<input type="date" data-new-session-date="'+activityId+'" style="margin-bottom:8px">'+
-        '<button type="button" class="btn-line" data-add-session="'+activityId+'" style="padding:8px 16px;font-size:13px">+ הוספת מפגש</button>'+
-      '</div></details>';
+        '<div class="row2" style="margin-bottom:8px">'+
+          '<div><label style="font-size:11px;color:var(--ink-soft)">החל מ־</label><input type="date" data-plan-start></div>'+
+          '<div><label style="font-size:11px;color:var(--ink-soft)">כמה מפגשים</label><input inputmode="numeric" data-plan-count value="'+(act.planned_session_count||'')+'" placeholder="למשל 12"></div>'+
+        '</div>'+
+        '<div data-plan-list></div>'+
+      '</div>';
+    return hasSessions
+      ? '<details style="margin-top:16px"><summary style="cursor:pointer;color:var(--primary);font-size:13px;font-weight:700">🗓 הוספת מפגשים</summary><div style="margin-top:12px">'+body+'</div></details>'
+      : '<p style="font-size:13px;font-weight:700;margin-bottom:8px">🗓 תכנון המפגשים</p>'+body;
+  }
+
+  function wireGenTools(activityId, area, act, sessions){
+    const box=area.querySelector('[data-plan="'+activityId+'"]');
+    if(!box) return;
+    const existing=new Set((sessions||[]).map(x=>x.session_date).filter(Boolean));
+    const skips=new Set(), afters=new Set(), extras=new Set(), removed=new Set();
+    const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const nice=str=>{ const d=new Date(str+"T00:00:00"); return ["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"][d.getDay()]+" "+d.getDate()+"."+(d.getMonth()+1)+"."+d.getFullYear(); };
+    const val=sel=>box.querySelector(sel).value;
+    function plan(){
+      const start=val('[data-plan-start]'), count=parseInt(val('[data-plan-count]')||"0",10);
+      const step=parseInt(val('[data-plan-step]'),10), day=DAY_INDEX[val('[data-plan-day]')];
+      const out=[];
+      if(start && count>0 && count<=60){
+        let d=new Date(start+"T00:00:00");
+        while(d.getDay()!==day) d.setDate(d.getDate()+1);
+        let guard=0, made=0;
+        while(made<count && guard++<200){
+          const k=iso(d);
+          if(skips.has(k)){ out.push({date:k, skipped:true}); d.setDate(d.getDate()+step); continue; }
+          out.push({date:k}); made++;
+          if(afters.has(k) && made<count){ const e=new Date(d); e.setDate(e.getDate()+7); out.push({date:iso(e), extra:true, of:k}); made++; d=e; }
+          d.setDate(d.getDate()+step);
+        }
+      }
+      extras.forEach(k=>out.push({date:k, single:true}));
+      return out.filter(r=>!removed.has(r.date)).sort((a,b)=>a.date<b.date?-1:1);
+    }
+    function draw(){
+      const rows=plan(), list=box.querySelector('[data-plan-list]');
+      const toMake=rows.filter(r=>!r.skipped && !existing.has(r.date));
+      list.innerHTML = (rows.length ?
+        '<div class="plan-dates">'+rows.map(r=>{
+          const dup=existing.has(r.date);
+          return '<div class="plan-row'+(r.skipped?' is-skipped':'')+'">'+
+            '<span class="plan-date">'+nice(r.date)+(r.extra?' <small>(רצוף)</small>':'')+(r.single?' <small>(נוסף)</small>':'')+(dup?' <small>(כבר קיים)</small>':'')+'</span>'+
+            (r.skipped
+              ? '<button type="button" class="btn-ghost" data-unskip="'+r.date+'">ביטול הדילוג</button>'
+              : (r.extra ? '<button type="button" class="btn-ghost" data-unafter="'+r.of+'">ביטול</button>'
+                : (r.single ? '<button type="button" class="btn-ghost" data-unextra="'+r.date+'">הסרה</button>'
+                  : '<button type="button" class="btn-ghost" data-skip="'+r.date+'">דילוג</button>'+
+                    '<button type="button" class="btn-ghost" data-after="'+r.date+'">'+(afters.has(r.date)?'':'+ מפגש בשבוע שאחרי')+'</button>')))+
+          '</div>';
+        }).join('')+'</div>' : '<p style="font-size:12px;color:var(--ink-soft)">ממלאים יום, תדירות, תאריך התחלה ומספר מפגשים – והתאריכים יופיעו כאן.</p>')+
+        '<div style="display:flex;gap:8px;align-items:center;margin:10px 0">'+
+          '<input type="date" data-plan-extra style="max-width:170px"><button type="button" class="btn-ghost" data-plan-add>+ תאריך נוסף</button>'+
+        '</div>'+
+        (toMake.length ? '<button type="button" class="btn" data-plan-create style="width:auto;padding:10px 20px">יצירת '+toMake.length+' מפגשים</button>' : '');
+      list.querySelectorAll('[data-after]').forEach(b=>{ if(!b.textContent) b.remove(); });
+      list.querySelectorAll('[data-skip]').forEach(b=>b.onclick=()=>{ skips.add(b.dataset.skip); draw(); });
+      list.querySelectorAll('[data-unskip]').forEach(b=>b.onclick=()=>{ skips.delete(b.dataset.unskip); draw(); });
+      list.querySelectorAll('[data-after]').forEach(b=>b.onclick=()=>{ afters.add(b.dataset.after); draw(); });
+      list.querySelectorAll('[data-unafter]').forEach(b=>b.onclick=()=>{ afters.delete(b.dataset.unafter); draw(); });
+      list.querySelectorAll('[data-unextra]').forEach(b=>b.onclick=()=>{ extras.delete(b.dataset.unextra); draw(); });
+      list.querySelector('[data-plan-add]').onclick=()=>{ const v=list.querySelector('[data-plan-extra]').value; if(v){ extras.add(v); removed.delete(v); draw(); } };
+      const go=list.querySelector('[data-plan-create]');
+      if(go) go.onclick=async ()=>{
+        go.disabled=true; go.textContent="יוצר…";
+        try{
+          await api("/activity_sessions",{method:"POST",body:JSON.stringify(toMake.map(r=>({activity_id:activityId, session_date:r.date, location:act.city||null})))});
+          const n=parseInt(val('[data-plan-count]')||"0",10);
+          if(n && !act.planned_session_count) api("/activities?id=eq."+activityId,{method:"PATCH",body:JSON.stringify({planned_session_count:n})}).catch(()=>{});
+          loadSessions(activityId);
+        }catch(e){ alert("היצירה נכשלה: "+e.message.slice(0,200)); go.disabled=false; go.textContent="יצירת "+toMake.length+" מפגשים"; }
+      };
+    }
+    box.querySelectorAll('[data-plan-day],[data-plan-step],[data-plan-start],[data-plan-count]').forEach(el=>{ el.oninput=draw; el.onchange=draw; });
+    draw();
   }
 
   function renderSessionPanel(activityId, area, s){
@@ -695,34 +775,6 @@
     };
 
     toggleAttendance(s.id, activityId, panel.querySelector('[data-attend-area]'));
-  }
-
-  function wireGenTools(activityId, area, act){
-    const addBtn=area.querySelector('[data-add-session="'+activityId+'"]');
-    if(addBtn) addBtn.onclick=async ()=>{
-      const date=area.querySelector('[data-new-session-date="'+activityId+'"]').value;
-      addBtn.disabled=true;
-      try{
-        const created=await api("/activity_sessions",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({activity_id:activityId, session_date:date||null, location:act.city||null})});
-        if(created && created[0]) selectedSessionByActivity[activityId]=created[0].id;
-        loadSessions(activityId);
-      }catch(e){ alert("ההוספה נכשלה: "+e.message.slice(0,150)); }
-      addBtn.disabled=false;
-    };
-    const genBtn=area.querySelector('[data-generate-sessions="'+activityId+'"]');
-    if(genBtn) genBtn.onclick=async ()=>{
-      const start=area.querySelector('[data-gen-start="'+activityId+'"]').value;
-      const count=parseInt(area.querySelector('[data-gen-count="'+activityId+'"]').value||"0",10);
-      if(!start || !count){ alert("נא למלא תאריך התחלה ומספר מפגשים"); return; }
-      const dates=generateSessionDates(start, act.day_of_week, act.frequency, count);
-      if(!confirm("ליצור "+dates.length+" מפגשים, מ-"+dates[0]+" עד "+dates[dates.length-1]+"?")) return;
-      genBtn.disabled=true; genBtn.textContent="יוצר…";
-      try{
-        const rows=dates.map(d=>({activity_id:activityId, session_date:d, location:act.city||null}));
-        await api("/activity_sessions",{method:"POST",body:JSON.stringify(rows)});
-        loadSessions(activityId);
-      }catch(e){ alert("היצירה נכשלה: "+e.message.slice(0,200)); genBtn.disabled=false; genBtn.textContent="יצירת המפגשים"; }
-    };
   }
 
   // ═══ קבצים מצורפים (Supabase Storage) ═══
