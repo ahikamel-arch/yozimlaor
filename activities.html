@@ -163,7 +163,7 @@
     <div class="filters">
       <input id="fSearch" placeholder="חיפוש כותרת / מנחה…">
       <select id="fType"><option value="">כל הסוגים</option></select>
-      <select id="fStatus"><option value="">כל הסטטוסים</option><option>קיימת</option><option>בהקמה</option><option>הסתיימה</option></select>
+      <select id="fStatus"><option value="now" selected>קיימות ובהקמה</option><option value="">כל הסטטוסים</option><option>קיימת</option><option>בהקמה</option><option>הסתיימה</option></select>
     </div>
 
     <div id="listArea"><p class="loading">טוען…</p></div>
@@ -295,6 +295,7 @@
       const m=location.hash.match(/^#edit=([0-9a-f-]{36})$/);
       if(m && activities.some(a=>a.id===m[1])){
         editingActivityId=m[1];
+        if(activities.find(a=>a.id===m[1]).status==="הסתיימה") $("fStatus").value=""; // an archived one: show it
         history.replaceState(null,"",location.pathname+location.search);
       }
       renderActivities();
@@ -311,8 +312,11 @@
     return activities.filter(a=>{
       if(s && !(a.title||"").toLowerCase().includes(s)) return false;
       if(type && a.type!==type) return false;
-      if(status && a.status!==status) return false;
+      if(status==="now" ? a.status==="הסתיימה" : (status && a.status!==status)) return false;
       return true;
+    }).sort((x,y)=>{ // what's running now first, then being formed, then the archive
+      const r={"קיימת":0,"בהקמה":1,"הסתיימה":2};
+      return (r[x.status]??3)-(r[y.status]??3);
     });
   }
 
