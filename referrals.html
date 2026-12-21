@@ -746,7 +746,7 @@
               '<div class="field"><label>קבוצה מבוקשת</label><select data-e="group_type_requested">'+
                 '<option value="">—</option>'+GROUPS.map(g=>'<option'+(r.group_type_requested===g?' selected':'')+'>'+g+'</option>').join('')+
               '</select></div>'+
-              '<div class="field"><label>מגדר</label><select data-e="gender">'+
+              '<div class="field"><label>מין</label><select data-e="gender">'+
                 '<option value="">—</option>'+GENDERS.map(g=>'<option'+(r.gender===g?' selected':'')+'>'+g+'</option>').join('')+
               '</select></div>'+
             '</div>'+
@@ -774,7 +774,7 @@
         } else {
           html +=
             (p.email?'<p><b>מייל:</b> '+esc(p.email)+'</p>':"")+
-            (r.gender?'<p><b>מגדר:</b> '+esc(r.gender)+'</p>':"")+
+            (r.gender?'<p><b>מין:</b> '+esc(r.gender)+'</p>':"")+
             (r.birth_year?'<p><b>שנת לידה:</b> '+esc(r.birth_year)+'</p>':"")+
             (r.city?'<p><b>עיר:</b> '+esc(r.city)+'</p>':"")+
             (r.age?'<p><b>גיל:</b> '+esc(r.age)+'</p>':"")+
