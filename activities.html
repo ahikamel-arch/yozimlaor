@@ -968,7 +968,7 @@
       if(groups.length){ html+='<div class="p-sec">'+(withRunning?'קבוצות':'קבוצות שפתוחות להרשמה')+'</div><div class="p-grid">'+
         groups.map(a=>card(title(a),[groupLine(a)], withRunning?(a.status==="בהקמה"?"בהרשמה":"פעילה"):"")).join("")+'</div>'; }
       if(!events.length && !groups.length && !trainings.length) html+='<p class="p-line">אין כרגע קבוצות בהרשמה או מפגשים קרובים.</p>';
-      html+='<div class="p-foot"><div><div class="p-foot-big">להרשמה</div><div>סורקים את הקוד, או מתקשרים:</div><div class="p-foot-phone">052-9533422</div></div>'+
+      html+='<div class="p-foot"><div><div class="p-foot-big">להרשמה</div><div>סורקים את הקוד, או יוצרים קשר בטלפון או בווטסאפ:</div><div class="p-foot-phone">052-9533422</div></div>'+
         '<div class="p-qr" id="posterQr"></div></div>';
       const p=document.getElementById("poster"); p.innerHTML=html;
       drawQr().then(fit); fit();
