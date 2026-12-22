@@ -946,6 +946,7 @@
         .sort((x,y)=>(x.status===y.status?0:(x.status==="בהקמה"?-1:1)) || title(x).localeCompare(title(y),"he"));
       const events=activities.filter(a=>a.type!=="קבוצת תמיכה" && a.show_on_site && a.start_date && a.start_date>=today &&
         ["מפגש קהילה","יום גיבוש"].includes(a.type)).sort((x,y)=>x.start_date<y.start_date?-1:1);
+      const trainings=activities.filter(a=>["הכשרה","קורס מרצים"].includes(a.type) && a.show_on_site && !a.site_full && a.status==="בהקמה");
       let i=0;
       const card=(h,lines,tag)=>'<div class="p-card" style="background:'+COLORS[(i++)%4]+'"><h3>'+esc(h)+'</h3>'+
         lines.filter(Boolean).map(l=>'<div class="p-line">'+esc(l)+'</div>').join("")+(tag?'<span class="p-tag">'+tag+'</span>':"")+'</div>';
@@ -955,7 +956,9 @@
         events.map(a=>card(title(a),[a.site_date_label||dm(a.start_date)+(time(a)?" · "+time(a):""), a.site_place||a.city],"")).join("")+'</div>'; }
       if(groups.length){ html+='<div class="p-sec">'+(withRunning?'קבוצות':'קבוצות שפתוחות להרשמה')+'</div><div class="p-grid">'+
         groups.map(a=>card(title(a),[groupLine(a)], withRunning?(a.status==="בהקמה"?"בהרשמה":"פעילה"):"")).join("")+'</div>'; }
-      if(!events.length && !groups.length) html+='<p class="p-line">אין כרגע קבוצות בהרשמה או מפגשים קרובים.</p>';
+      if(trainings.length){ html+='<div class="p-sec">הכשרות שפתוחות להרשמה</div><div class="p-grid">'+
+        trainings.map(a=>card(title(a),[groupLine(a), a.site_place||(a.title.includes(a.city||"@")?"":a.city)],"")).join("")+'</div>'; }
+      if(!events.length && !groups.length && !trainings.length) html+='<p class="p-line">אין כרגע קבוצות בהרשמה או מפגשים קרובים.</p>';
       html+='<div class="p-foot"><div>להרשמה ולפרטים</div><div>yozimlaor.org.il <span>·</span> 052-9533422</div></div>';
       const p=document.getElementById("poster"); p.innerHTML=html;
       fit();
