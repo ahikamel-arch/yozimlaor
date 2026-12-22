@@ -31,6 +31,31 @@
 .plan-row small{color:var(--ink-soft)}
 .plan-row .btn-ghost{font-size:12px;padding:4px 10px}
 .plan-row.is-skipped .plan-date{text-decoration:line-through;color:var(--ink-soft)}
+
+/* ═══ the board as an image to share (WhatsApp, etc.) ═══ */
+@font-face{font-family:'YLP display';src:url('https://new.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/display.woff2') format('woff2'),url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/display.woff2') format('woff2');font-weight:100 900}
+@font-face{font-family:'YLP heading';src:url('https://new.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/heading.woff2') format('woff2'),url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/heading.woff2') format('woff2');font-weight:100 900}
+@font-face{font-family:'YLP body';src:url('https://new.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/body.woff2') format('woff2'),url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/body.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'YLP body';src:url('https://new.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/body-bold.woff2') format('woff2'),url('https://www.yozimlaor.org.il/wp-content/themes/yozimlaor/assets/fonts/body-bold.woff2') format('woff2');font-weight:700}
+.poster-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto}
+.poster-overlay.hidden{display:none}
+.poster-panel{background:#fff;border-radius:14px;padding:14px;max-width:100%;width:620px}
+.poster-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.poster-scroll{overflow:hidden;border:1px solid var(--line)}
+.poster{width:1080px;transform-origin:top right;background:#fbfaf6;color:#000;direction:rtl;font-family:'YLP body','Heebo',Arial,sans-serif;padding:72px 72px 0}
+.poster .p-head{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:44px}
+.poster .p-logo{height:120px}
+.poster .p-title{font-family:'YLP display','Frank Ruhl Libre',serif;font-size:86px;line-height:1;margin:0}
+.poster .p-sub{font-size:32px;margin-top:14px}
+.poster .p-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.poster .p-card{border:2px solid #000;padding:28px 30px 26px;min-height:170px;display:flex;flex-direction:column;gap:10px}
+.poster .p-card h3{font-family:'YLP heading','Rubik',Arial,sans-serif;font-size:36px;line-height:1.2;margin:0}
+.poster .p-line{font-size:27px;line-height:1.35}
+.poster .p-tag{align-self:flex-start;font-size:22px;font-weight:700;border:2px solid #000;border-radius:99px;padding:4px 16px;background:#fff}
+.poster .p-sec{font-family:'YLP heading','Rubik',Arial,sans-serif;font-size:40px;margin:48px 0 20px}
+.poster .p-sec:first-of-type{margin-top:0}
+.poster .p-foot{margin:60px -72px 0;background:#000;color:#fff;padding:40px 72px;display:flex;justify-content:space-between;align-items:center;font-size:32px;font-weight:700}
+.poster .p-foot span{font-weight:400}
 </style>
 <link rel="stylesheet" href="shared/theme.css">
 </head>
@@ -170,6 +195,20 @@
       <input id="fSearch" placeholder="חיפוש כותרת / מנחה…">
       <select id="fType"><option value="">כל הסוגים</option></select>
       <select id="fStatus"><option value="now" selected>קיימות ובהקמה</option><option value="">כל הסטטוסים</option><option>קיימת</option><option>בהקמה</option><option>הסתיימה</option></select>
+    </div>
+    <div style="margin:-4px 0 14px"><button type="button" class="btn-ghost" id="posterBtn">🖼 לוח המודעות כתמונה להפצה</button></div>
+
+    <div id="posterOverlay" class="poster-overlay hidden" role="dialog" aria-label="לוח המודעות כתמונה">
+      <div class="poster-panel">
+        <div class="poster-bar">
+          <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="posterRunning"> גם קבוצות פעילות</label>
+          <span style="flex:1"></span>
+          <button type="button" class="btn" id="posterShare" style="width:auto;padding:10px 18px">שיתוף / הורדה</button>
+          <button type="button" class="btn-ghost" id="posterClose">סגירה</button>
+        </div>
+        <p id="posterMsg" style="font-size:13px;color:var(--ink-soft);margin:0 0 10px"></p>
+        <div class="poster-scroll"><div id="poster" class="poster"></div></div>
+      </div>
     </div>
 
     <div id="listArea"><p class="loading">טוען…</p></div>
@@ -885,7 +924,72 @@
     $("viewInitLoading").classList.add("hidden");
     $("viewLock").classList.remove("hidden");
   })();
+  // ═══ The board as an image: groups open for registration (and, if chosen, running groups) + coming community events.
+  (function(){
+    const COLORS=["#dfffd0","#e4e9fb","#ffe7ff","#efffb0"];
+    const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    const title=a=>(a.site_title&&a.site_title.trim()) || (a.type!=="קבוצת תמיכה" ? a.title :
+      ({"נשים":"קבוצת נשים","גברים":"קבוצת גברים","מעורבת":"קבוצה מעורבת"}[a.group_gender]||"קבוצה")+(a.city?" ב"+a.city:""));
+    const dm=d=>{ const x=new Date(d+"T00:00:00"); return ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"][x.getDay()]+", "+x.getDate()+"."+(x.getMonth()+1); };
+    const time=a=>a.time_of_day?String(a.time_of_day).slice(0,5):"";
+    function groupLine(a){
+      if(a.site_date_label) return a.site_date_label+(time(a)?" · "+time(a):"");
+      let l=a.day_of_week?"ימי "+a.day_of_week+(a.frequency==="דו-שבועי"?", אחת לשבועיים":""):"";
+      if(time(a)) l+=(l?" · ":"")+time(a);
+      return l;
+    }
+    function build(){
+      const today=new Date().toISOString().slice(0,10);
+      const withRunning=document.getElementById("posterRunning").checked;
+      const groups=activities.filter(a=>a.type==="קבוצת תמיכה" && a.show_on_site && !a.site_full &&
+        (a.status==="בהקמה" || (withRunning && a.status==="קיימת")))
+        .sort((x,y)=>(x.status===y.status?0:(x.status==="בהקמה"?-1:1)) || title(x).localeCompare(title(y),"he"));
+      const events=activities.filter(a=>a.type!=="קבוצת תמיכה" && a.show_on_site && a.start_date && a.start_date>=today &&
+        ["מפגש קהילה","יום גיבוש"].includes(a.type)).sort((x,y)=>x.start_date<y.start_date?-1:1);
+      let i=0;
+      const card=(h,lines,tag)=>'<div class="p-card" style="background:'+COLORS[(i++)%4]+'"><h3>'+esc(h)+'</h3>'+
+        lines.filter(Boolean).map(l=>'<div class="p-line">'+esc(l)+'</div>').join("")+(tag?'<span class="p-tag">'+tag+'</span>':"")+'</div>';
+      let html='<div class="p-head"><div><h2 class="p-title">לוח מודעות</h2><div class="p-sub">קבוצות ומפגשים של הקהילה</div></div>'+
+        '<img class="p-logo" src="shared/logo.png" alt="יוצאים לאור"></div>';
+      if(events.length){ html+='<div class="p-sec">מפגשים קרובים</div><div class="p-grid">'+
+        events.map(a=>card(title(a),[a.site_date_label||dm(a.start_date)+(time(a)?" · "+time(a):""), a.site_place||a.city],"")).join("")+'</div>'; }
+      if(groups.length){ html+='<div class="p-sec">'+(withRunning?'קבוצות':'קבוצות שפתוחות להרשמה')+'</div><div class="p-grid">'+
+        groups.map(a=>card(title(a),[groupLine(a)], withRunning?(a.status==="בהקמה"?"בהרשמה":"פעילה"):"")).join("")+'</div>'; }
+      if(!events.length && !groups.length) html+='<p class="p-line">אין כרגע קבוצות בהרשמה או מפגשים קרובים.</p>';
+      html+='<div class="p-foot"><div>להרשמה ולפרטים</div><div>yozimlaor.org.il <span>·</span> 052-9533422</div></div>';
+      const p=document.getElementById("poster"); p.innerHTML=html;
+      fit();
+    }
+    function fit(){ // the preview is scaled down to the panel; the image is made at full size
+      const p=document.getElementById("poster"), box=document.querySelector(".poster-scroll");
+      const k=box.clientWidth/1080; p.style.transform="scale("+k+")"; box.style.height=(p.offsetHeight*k)+"px";
+    }
+    async function toBlob(){
+      if(!window.htmlToImage){ await new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
+      await document.fonts.ready;
+      const p=document.getElementById("poster"), keep=p.style.transform; p.style.transform="none";
+      try{ return await htmlToImage.toBlob(p,{pixelRatio:1,backgroundColor:"#fbfaf6",cacheBust:true}); }
+      finally{ p.style.transform=keep; }
+    }
+    document.getElementById("posterBtn").onclick=()=>{ document.getElementById("posterOverlay").classList.remove("hidden"); build(); };
+    document.getElementById("posterClose").onclick=()=>document.getElementById("posterOverlay").classList.add("hidden");
+    document.getElementById("posterRunning").onchange=build;
+    window.addEventListener("resize",()=>{ if(!document.getElementById("posterOverlay").classList.contains("hidden")) fit(); });
+    document.getElementById("posterShare").onclick=async ()=>{
+      const b=document.getElementById("posterShare"), msg=document.getElementById("posterMsg");
+      b.disabled=true; b.textContent="מכין תמונה…"; msg.textContent="";
+      try{
+        const blob=await toBlob();
+        const name="לוח-מודעות-יוצאים-לאור-"+new Date().toISOString().slice(0,10)+".png";
+        const file=new File([blob],name,{type:"image/png"});
+        if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:"לוח המודעות – יוצאים לאור"}); }
+        else{ const u=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); msg.textContent="התמונה ירדה למחשב."; }
+      }catch(e){ if(e && e.name!=="AbortError") msg.textContent="לא הצלחתי ליצור את התמונה: "+(e.message||e); }
+      b.disabled=false; b.textContent="שיתוף / הורדה";
+    };
+  })();
 })();
+
 </script>
 </body>
 </html>
