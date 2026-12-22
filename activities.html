@@ -987,8 +987,9 @@
         const blob=await toBlob();
         const name="לוח-מודעות-יוצאים-לאור-"+new Date().toISOString().slice(0,10)+".png";
         const file=new File([blob],name,{type:"image/png"});
-        if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:"לוח המודעות – יוצאים לאור"}); }
-        else{ const u=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); msg.textContent="התמונה ירדה למחשב."; }
+        const link="להרשמה לקבוצות ולאירועים: https://www.yozimlaor.org.il/#join-activity";
+        if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:"לוח המודעות – יוצאים לאור",text:link}); }
+        else{ const u=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); try{ await navigator.clipboard.writeText(link); msg.textContent="התמונה ירדה למחשב, והקישור להרשמה הועתק – אפשר להדביק אותו בהודעה עם התמונה."; }catch(x){ msg.textContent="התמונה ירדה למחשב. קישור להרשמה: https://www.yozimlaor.org.il/#join-activity"; } }
       }catch(e){ if(e && e.name!=="AbortError") msg.textContent="לא הצלחתי ליצור את התמונה: "+(e.message||e); }
       b.disabled=false; b.textContent="שיתוף / הורדה";
     };
