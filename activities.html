@@ -206,7 +206,8 @@
       <div class="poster-panel">
         <div class="poster-bar">
                     <span style="flex:1"></span>
-          <button type="button" class="btn" id="posterShare" style="width:auto;padding:10px 18px">שיתוף / הורדה</button>
+          <button type="button" class="btn" id="posterDownload" style="width:auto;padding:10px 18px">הורדה כתמונה</button>
+          <button type="button" class="btn btn-ghost" id="posterShare" style="width:auto;padding:10px 18px">שיתוף…</button>
           <button type="button" class="btn-ghost" id="posterClose">סגירה</button>
         </div>
         <p id="posterMsg" style="font-size:13px;color:var(--ink-soft);margin:0 0 10px"></p>
@@ -995,19 +996,31 @@
     document.getElementById("posterBtn").onclick=()=>{ document.getElementById("posterOverlay").classList.remove("hidden"); build(); };
     document.getElementById("posterClose").onclick=()=>document.getElementById("posterOverlay").classList.add("hidden");
     window.addEventListener("resize",()=>{ if(!document.getElementById("posterOverlay").classList.contains("hidden")) fit(); });
-    document.getElementById("posterShare").onclick=async ()=>{
-      const b=document.getElementById("posterShare"), msg=document.getElementById("posterMsg");
-      b.disabled=true; b.textContent="מכין תמונה…"; msg.textContent="";
-      try{
-        const blob=await toBlob();
-        const name="לוח-מודעות-יוצאים-לאור-"+new Date().toISOString().slice(0,10)+".png";
-        const file=new File([blob],name,{type:"image/png"});
-        const link="להרשמה לקבוצות ולאירועים: "+FORM_URL;
-        if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:"לוח המודעות – יוצאים לאור",text:link}); }
-        else{ const u=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); try{ await navigator.clipboard.writeText(link); msg.textContent="התמונה ירדה למחשב, והקישור להרשמה הועתק – אפשר להדביק אותו בהודעה עם התמונה."; }catch(x){ msg.textContent="התמונה ירדה למחשב. קישור להרשמה: "+FORM_URL; } }
-      }catch(e){ if(e && e.name!=="AbortError") msg.textContent="לא הצלחתי ליצור את התמונה: "+(e.message||e); }
-      b.disabled=false; b.textContent="שיתוף / הורדה";
-    };
+    const fileName=()=>"לוח-מודעות-יוצאים-לאור-"+new Date().toISOString().slice(0,10)+".png";
+    const shareText="להרשמה לקבוצות ולאירועים: "+FORM_URL;
+    async function run(btn,label,job){
+      const msg=document.getElementById("posterMsg");
+      btn.disabled=true; btn.textContent="מכין תמונה…"; msg.textContent="";
+      try{ await job(await toBlob(),msg); }
+      catch(e){ if(e && e.name!=="AbortError") msg.textContent="לא הצלחתי ליצור את התמונה: "+(e.message||e); }
+      btn.disabled=false; btn.textContent=label;
+    }
+    function download(blob){
+      const u=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=u; a.download=fileName();
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000);
+    }
+    // Download: always a plain PNG file saved to the computer / phone.
+    document.getElementById("posterDownload").onclick=function(){ run(this,"הורדה כתמונה",async (blob,msg)=>{
+      download(blob);
+      try{ await navigator.clipboard.writeText(shareText); msg.textContent="התמונה ירדה לתיקיית ההורדות. הקישור להרשמה הועתק – אפשר להדביק אותו בהודעה עם התמונה."; }
+      catch(x){ msg.textContent="התמונה ירדה לתיקיית ההורדות. קישור להרשמה: "+FORM_URL; }
+    }); };
+    // Share: the device's share menu (WhatsApp etc.), only where the browser supports sharing files.
+    const shareBtn=document.getElementById("posterShare");
+    if(!(navigator.canShare && navigator.canShare({files:[new File([""],"x.png",{type:"image/png"})]}))) shareBtn.style.display="none";
+    shareBtn.onclick=function(){ run(this,"שיתוף…",async blob=>{
+      await navigator.share({files:[new File([blob],fileName(),{type:"image/png"})],title:"לוח המודעות – יוצאים לאור",text:shareText});
+    }); };
   })();
 })();
 
