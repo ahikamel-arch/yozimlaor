@@ -47,8 +47,9 @@
 .poster .p-logo{height:120px}
 .poster .p-title{font-family:'YLP display','Frank Ruhl Libre',serif;font-size:86px;line-height:1;margin:0}
 .poster .p-sub{font-size:32px;margin-top:14px}
-.poster .p-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.poster .p-card{border:2px solid #000;padding:28px 30px 26px;min-height:170px;display:flex;flex-direction:column;gap:10px}
+.poster .p-grid{display:grid;grid-template-columns:1fr 1fr;gap:46px 40px;padding:52px 44px 56px;background-color:#e4e9fb;background-image:radial-gradient(rgba(0,0,0,.08) 2px,transparent 2.2px);background-size:30px 30px;border-bottom-left-radius:36px}
+.poster .p-card{position:relative;padding:40px 32px 30px;min-height:170px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 0 rgba(0,0,0,.08),0 18px 28px -12px rgba(30,40,90,.35);transform:rotate(var(--tilt,-2deg))}
+.poster .p-pin{position:absolute;top:-14px;right:50%;width:30px;height:30px;border-radius:50%;background:var(--pin,#000);box-shadow:0 5px 6px rgba(0,0,0,.3),inset -5px -5px 0 rgba(0,0,0,.18)}
 .poster .p-card h3{font-family:'YLP heading','Rubik',Arial,sans-serif;font-size:36px;line-height:1.2;margin:0}
 .poster .p-line{font-size:27px;line-height:1.35}
 .poster .p-tag{align-self:flex-start;font-size:22px;font-weight:700;border:2px solid #000;border-radius:99px;padding:4px 16px;background:#fff}
@@ -928,7 +929,8 @@
   })();
   // ═══ The board as an image: groups open for registration (and, if chosen, running groups) + coming community events.
   (function(){
-    const COLORS=["#dfffd0","#e4e9fb","#ffe7ff","#efffb0"];
+    const COLORS=["#dfffd0","#ffe7ff","#efffb0","#ffffff"];
+    const TILTS=[[-2,"#000"],[1.2,"#e2554f"],[2,"#4a5bff"],[-1,"#000"],[-2,"#e2554f"],[1.6,"#4a5bff"]];
     const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
     const title=a=>(a.site_title&&a.site_title.trim()) || (a.type!=="קבוצת תמיכה" ? a.title :
       ({"נשים":"קבוצת נשים","גברים":"קבוצת גברים","מעורבת":"קבוצה מעורבת"}[a.group_gender]||"קבוצה")+(a.city?" ב"+a.city:""));
@@ -954,8 +956,8 @@
         .sort((x,y)=>x.start_date<y.start_date?-1:1);
       const trainings=activities.filter(a=>a.type!=="קבוצת תמיכה" && !isInternal(a) && !a.start_date && a.status==="בהקמה" && !a.site_full);
       let i=0;
-      const card=(h,lines,tag)=>'<div class="p-card" style="background:'+COLORS[(i++)%4]+'"><h3>'+esc(h)+'</h3>'+
-        lines.filter(Boolean).map(l=>'<div class="p-line">'+esc(l)+'</div>').join("")+(tag?'<span class="p-tag">'+tag+'</span>':"")+'</div>';
+      const card=(h,lines,tag)=>{ const t=TILTS[i%6]; return '<div class="p-card" style="background:'+COLORS[(i++)%4]+';--tilt:'+t[0]+'deg;--pin:'+t[1]+'"><span class="p-pin"></span><h3>'+esc(h)+'</h3>'+
+        lines.filter(Boolean).map(l=>'<div class="p-line">'+esc(l)+'</div>').join("")+(tag?'<span class="p-tag">'+tag+'</span>':"")+'</div>'; };
       let html='<div class="p-head"><div><h2 class="p-title">לוח מודעות</h2><div class="p-sub">קבוצות ומפגשים של הקהילה</div></div>'+
         '<img class="p-logo" src="shared/logo.png" alt="יוצאים לאור"></div>';
       if(trainings.length){ html+='<div class="p-sec">הכשרות ופעילויות בהרשמה</div><div class="p-grid">'+
