@@ -54,8 +54,11 @@
 .poster .p-tag{align-self:flex-start;font-size:22px;font-weight:700;border:2px solid #000;border-radius:99px;padding:4px 16px;background:#fff}
 .poster .p-sec{font-family:'YLP heading','Rubik',Arial,sans-serif;font-size:40px;margin:48px 0 20px}
 .poster .p-sec:first-of-type{margin-top:0}
-.poster .p-foot{margin:60px -72px 0;background:#000;color:#fff;padding:40px 72px;display:flex;justify-content:space-between;align-items:center;font-size:32px;font-weight:700}
-.poster .p-foot span{font-weight:400}
+.poster .p-foot{margin:60px -72px 0;background:#000;color:#fff;padding:44px 72px;display:flex;justify-content:space-between;align-items:center;gap:40px;font-size:30px;line-height:1.4}
+.poster .p-foot-big{font-family:'YLP heading','Rubik',Arial,sans-serif;font-size:52px;font-weight:700;margin-bottom:6px}
+.poster .p-foot-phone{font-size:46px;font-weight:700;direction:ltr;text-align:right;margin-top:6px}
+.poster .p-qr{background:#fff;padding:18px;line-height:0}
+.poster .p-qr img{width:230px;height:230px;image-rendering:pixelated}
 </style>
 <link rel="stylesheet" href="shared/theme.css">
 </head>
@@ -962,17 +965,27 @@
       if(groups.length){ html+='<div class="p-sec">'+(withRunning?'קבוצות':'קבוצות שפתוחות להרשמה')+'</div><div class="p-grid">'+
         groups.map(a=>card(title(a),[groupLine(a)], withRunning?(a.status==="בהקמה"?"בהרשמה":"פעילה"):"")).join("")+'</div>'; }
       if(!events.length && !groups.length && !trainings.length) html+='<p class="p-line">אין כרגע קבוצות בהרשמה או מפגשים קרובים.</p>';
-      html+='<div class="p-foot"><div>להרשמה ולפרטים</div><div>yozimlaor.org.il <span>·</span> 052-9533422</div></div>';
+      html+='<div class="p-foot"><div><div class="p-foot-big">להרשמה</div><div>סורקים את הקוד, או מתקשרים:</div><div class="p-foot-phone">052-9533422</div></div>'+
+        '<div class="p-qr" id="posterQr"></div></div>';
       const p=document.getElementById("poster"); p.innerHTML=html;
-      fit();
+      drawQr().then(fit); fit();
+    }
+    const FORM_URL="https://app.yozimlaor.org.il/";
+    async function drawQr(){ // a QR code to the registration form, drawn here (no outside service)
+      if(!window.qrcode){ await new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="shared/qrcode.js"; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
+      const q=qrcode(0,"M"); q.addData(FORM_URL); q.make();
+      const box=document.getElementById("posterQr"); if(!box) return;
+      box.innerHTML='<img alt="קוד QR לטופס ההרשמה" src="'+q.createDataURL(8,0)+'">';
+      await new Promise(r=>{ const im=box.querySelector("img"); if(im.complete) r(); else im.onload=r; });
     }
     function fit(){ // the preview is scaled down to the panel; the image is made at full size
       const p=document.getElementById("poster"), box=document.querySelector(".poster-scroll");
       const k=box.clientWidth/1080; p.style.transform="scale("+k+")"; box.style.height=(p.offsetHeight*k)+"px";
     }
     async function toBlob(){
-      if(!window.htmlToImage){ await new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
+      if(!window.htmlToImage){ await new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="shared/html-to-image.js"; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
       await document.fonts.ready;
+      await drawQr();
       const p=document.getElementById("poster"), keep=p.style.transform; p.style.transform="none";
       try{ return await htmlToImage.toBlob(p,{pixelRatio:1,backgroundColor:"#fbfaf6",cacheBust:true}); }
       finally{ p.style.transform=keep; }
@@ -987,9 +1000,9 @@
         const blob=await toBlob();
         const name="לוח-מודעות-יוצאים-לאור-"+new Date().toISOString().slice(0,10)+".png";
         const file=new File([blob],name,{type:"image/png"});
-        const link="להרשמה לקבוצות ולאירועים: https://www.yozimlaor.org.il/#join-activity";
+        const link="להרשמה לקבוצות ולאירועים: "+FORM_URL;
         if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:"לוח המודעות – יוצאים לאור",text:link}); }
-        else{ const u=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); try{ await navigator.clipboard.writeText(link); msg.textContent="התמונה ירדה למחשב, והקישור להרשמה הועתק – אפשר להדביק אותו בהודעה עם התמונה."; }catch(x){ msg.textContent="התמונה ירדה למחשב. קישור להרשמה: https://www.yozimlaor.org.il/#join-activity"; } }
+        else{ const u=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); try{ await navigator.clipboard.writeText(link); msg.textContent="התמונה ירדה למחשב, והקישור להרשמה הועתק – אפשר להדביק אותו בהודעה עם התמונה."; }catch(x){ msg.textContent="התמונה ירדה למחשב. קישור להרשמה: "+FORM_URL; } }
       }catch(e){ if(e && e.name!=="AbortError") msg.textContent="לא הצלחתי ליצור את התמונה: "+(e.message||e); }
       b.disabled=false; b.textContent="שיתוף / הורדה";
     };
