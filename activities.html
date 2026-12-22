@@ -201,8 +201,7 @@
     <div id="posterOverlay" class="poster-overlay hidden" role="dialog" aria-label="לוח המודעות כתמונה">
       <div class="poster-panel">
         <div class="poster-bar">
-          <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="posterRunning"> גם קבוצות פעילות</label>
-          <span style="flex:1"></span>
+                    <span style="flex:1"></span>
           <button type="button" class="btn" id="posterShare" style="width:auto;padding:10px 18px">שיתוף / הורדה</button>
           <button type="button" class="btn-ghost" id="posterClose">סגירה</button>
         </div>
@@ -940,23 +939,27 @@
     }
     function build(){
       const today=new Date().toISOString().slice(0,10);
-      const withRunning=document.getElementById("posterRunning").checked;
-      const groups=activities.filter(a=>a.type==="קבוצת תמיכה" && a.show_on_site && !a.site_full &&
-        (a.status==="בהקמה" || (withRunning && a.status==="קיימת")))
-        .sort((x,y)=>(x.status===y.status?0:(x.status==="בהקמה"?-1:1)) || title(x).localeCompare(title(y),"he"));
-      const events=activities.filter(a=>a.type!=="קבוצת תמיכה" && a.show_on_site && a.start_date && a.start_date>=today &&
-        ["מפגש קהילה","יום גיבוש"].includes(a.type)).sort((x,y)=>x.start_date<y.start_date?-1:1);
-      const trainings=activities.filter(a=>["הכשרה","קורס מרצים"].includes(a.type) && a.show_on_site && !a.site_full && a.status==="בהקמה");
+      // Everything still to come: groups open for registration, and any event or training that hasn't happened yet
+      // (dated from today on, or "בהקמה" without a date). Running and finished ones stay out. Supervision is internal;
+      // a lecture booked by an organization goes in only if it's marked "להציג באתר".
+      const withRunning=false;
+      const isInternal=a=>a.type==="סופרוויז'ן" || (a.type==="הרצאה" && !a.show_on_site);
+      const comingDated=a=>a.start_date && a.start_date>=today && a.status!=="הסתיימה";
+      const groups=activities.filter(a=>a.type==="קבוצת תמיכה" && a.status==="בהקמה" && !a.site_full)
+        .sort((x,y)=>title(x).localeCompare(title(y),"he"));
+      const events=activities.filter(a=>a.type!=="קבוצת תמיכה" && !isInternal(a) && comingDated(a))
+        .sort((x,y)=>x.start_date<y.start_date?-1:1);
+      const trainings=activities.filter(a=>a.type!=="קבוצת תמיכה" && !isInternal(a) && !a.start_date && a.status==="בהקמה" && !a.site_full);
       let i=0;
       const card=(h,lines,tag)=>'<div class="p-card" style="background:'+COLORS[(i++)%4]+'"><h3>'+esc(h)+'</h3>'+
         lines.filter(Boolean).map(l=>'<div class="p-line">'+esc(l)+'</div>').join("")+(tag?'<span class="p-tag">'+tag+'</span>':"")+'</div>';
       let html='<div class="p-head"><div><h2 class="p-title">לוח מודעות</h2><div class="p-sub">קבוצות ומפגשים של הקהילה</div></div>'+
         '<img class="p-logo" src="shared/logo.png" alt="יוצאים לאור"></div>';
-      if(events.length){ html+='<div class="p-sec">מפגשים קרובים</div><div class="p-grid">'+
+      if(events.length){ html+='<div class="p-sec">אירועים קרובים</div><div class="p-grid">'+
         events.map(a=>card(title(a),[a.site_date_label||dm(a.start_date)+(time(a)?" · "+time(a):""), a.site_place||a.city],"")).join("")+'</div>'; }
       if(groups.length){ html+='<div class="p-sec">'+(withRunning?'קבוצות':'קבוצות שפתוחות להרשמה')+'</div><div class="p-grid">'+
         groups.map(a=>card(title(a),[groupLine(a)], withRunning?(a.status==="בהקמה"?"בהרשמה":"פעילה"):"")).join("")+'</div>'; }
-      if(trainings.length){ html+='<div class="p-sec">הכשרות שפתוחות להרשמה</div><div class="p-grid">'+
+      if(trainings.length){ html+='<div class="p-sec">הכשרות ופעילויות בהרשמה</div><div class="p-grid">'+
         trainings.map(a=>card(title(a),[groupLine(a), a.site_place||(a.title.includes(a.city||"@")?"":a.city)],"")).join("")+'</div>'; }
       if(!events.length && !groups.length && !trainings.length) html+='<p class="p-line">אין כרגע קבוצות בהרשמה או מפגשים קרובים.</p>';
       html+='<div class="p-foot"><div>להרשמה ולפרטים</div><div>yozimlaor.org.il <span>·</span> 052-9533422</div></div>';
@@ -976,7 +979,6 @@
     }
     document.getElementById("posterBtn").onclick=()=>{ document.getElementById("posterOverlay").classList.remove("hidden"); build(); };
     document.getElementById("posterClose").onclick=()=>document.getElementById("posterOverlay").classList.add("hidden");
-    document.getElementById("posterRunning").onchange=build;
     window.addEventListener("resize",()=>{ if(!document.getElementById("posterOverlay").classList.contains("hidden")) fit(); });
     document.getElementById("posterShare").onclick=async ()=>{
       const b=document.getElementById("posterShare"), msg=document.getElementById("posterMsg");
