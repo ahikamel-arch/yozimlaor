@@ -88,7 +88,13 @@
 
     <div class="filters">
       <input id="fSearch" placeholder="חיפוש שם / טלפון / מייל…" style="grid-column:1/-1">
+      <select id="fCommunity" style="grid-column:1/-1">
+        <option value="">כל האנשים</option>
+        <option value="active">ברשת הקהילתית – פעילים</option>
+        <option value="invited">ברשת – קיבלו גישה ועוד לא השלימו כניסה</option>
+      </select>
     </div>
+    <p id="communityCount" style="font-size:13px;color:var(--ink-soft);margin:6px 0 10px"></p>
 
     <div id="listArea"><p class="loading">טוען…</p></div>
   </section>
@@ -175,6 +181,16 @@
 
   $("refreshBtn").onclick=loadPeople;
   let searchDebounce;
+  $("fCommunity").addEventListener("change",loadPeople);
+  // How many are in the community network (shown above the list).
+  async function loadCommunityCount(){
+    try{
+      const rows=await api("/persons?select=community_status,community_rules_accepted_at&community_auth_user_id=not.is.null");
+      const active=rows.filter(r=>r.community_status==="פעיל/ה").length;
+      $("communityCount").textContent="ברשת הקהילתית: "+active+" פעילים"+(rows.length-active?" · עוד "+(rows.length-active)+" קיבלו גישה ועוד לא השלימו כניסה":"");
+    }catch(e){ $("communityCount").textContent=""; }
+  }
+  loadCommunityCount();
   $("fSearch").addEventListener("input",()=>{
     clearTimeout(searchDebounce);
     searchDebounce=setTimeout(loadPeople,300);
@@ -188,7 +204,14 @@
       if(q.length>=2){
         url="/persons?select=*,person_roles(role)&order=created_at.desc&limit=200&or=(first_name.ilike.*"+encodeURIComponent(q)+"*,last_name.ilike.*"+encodeURIComponent(q)+"*,phone.ilike.*"+encodeURIComponent(q)+"*,email.ilike.*"+encodeURIComponent(q)+"*)";
       }
+      const cf=$("fCommunity").value;
+      if(cf==="active") url+="&community_status=eq."+encodeURIComponent("פעיל/ה");
+      if(cf==="invited") url+="&community_auth_user_id=not.is.null&or=(community_status.is.null,community_status.neq."+encodeURIComponent("פעיל/ה")+")";
+      if(cf && q.length>=2 && cf==="invited"){ // two or= filters can't combine; filter the search in the browser
+        url=url.replace(/&or=\(first_name[^&]*/,"");
+      }
       people=await api(url);
+      if(cf==="invited" && q.length>=2){ const ql=q.toLowerCase(); people=people.filter(p=>[p.first_name,p.last_name,p.phone,p.email].some(v=>String(v||"").toLowerCase().includes(ql))); }
       render();
     }catch(e){
       $("listArea").innerHTML='<div class="empty"><p>הטעינה נכשלה</p><p>'+esc(e.message.slice(0,200))+'</p></div>';
