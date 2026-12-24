@@ -534,7 +534,7 @@
         person_id:personId, role:"נפגע/ת"
       })});
       // 4. יצירת רשומת פנייה
-      await api("/referrals",{method:"POST",body:JSON.stringify({
+      const newRef=await api("/referrals",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({
         person_id:personId, status:d.status,
         group_type_requested:sub.group_type_requested, mixed_ok:!!sub.mixed_ok,
         regions:Array.from(d.regions), city:sub.city, age:sub.age, sector:sub.sector,
@@ -550,6 +550,10 @@
       $("queueCount").textContent = queue.length ? "("+queue.length+")" : "";
       renderQueue();
       loadDash();
+      // Approved straight into "בשיבוץ לקבוצה": pick the group now.
+      if(d.status==="בשיבוץ לקבוצה" && newRef && newRef[0]){
+        openAssign(Object.assign({}, newRef[0], {persons:{id:personId, first_name:sub.first_name, last_name:sub.last_name}}));
+      }
     }catch(e){
       alert("השמירה נכשלה: "+e.message.slice(0,200));
       btn.disabled=false; btn.textContent="✓ השלמה ואישור להכנסה למערכת";
