@@ -132,6 +132,20 @@
         <button class="btn" id="bulkExistingConfirm" style="width:auto;padding:10px 20px">הוספה</button>
       </div>
     </div>
+    <div id="assignOverlay" class="hidden" style="position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px;overflow:auto">
+      <div class="card" role="dialog" aria-modal="true" aria-labelledby="assignTitle" style="width:min(620px,100%);margin:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px">
+          <h3 id="assignTitle" style="margin:0;font-size:19px">שיבוץ לקבוצה</h3>
+          <button class="btn-ghost" id="assignClose" style="font-size:14px">סגירה</button>
+        </div>
+        <p id="assignWho" style="margin:0 0 12px;font-size:14px;color:var(--ink-soft)"></p>
+        <div id="assignList" style="display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow:auto"></div>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap">
+          <label style="font-size:13px;display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="assignAll" style="width:auto"> הצגת כל הקבוצות הפעילות</label>
+          <button class="btn-ghost" id="assignLater" style="font-size:14px;margin-inline-start:auto">בלי שיבוץ כרגע</button>
+        </div>
+      </div>
+    </div>
     <div class="card hidden" id="bulkNewCard" style="margin-bottom:16px">
       <div class="row2">
         <div class="field">
@@ -578,6 +592,76 @@
     }catch(e){ alert("המחיקה נכשלה: "+e.message.slice(0,200)); }
   };
 
+
+  // ── Assign one referral to a specific group, right when its status becomes "בשיבוץ לקבוצה".
+  // Groups that are running or opening, best matches first (gender / type asked for, then area).
+  let assignRef=null, assignGroups=null;
+  const norm=t=>String(t||"").replace(/[״"׳'\-–,.()]/g," ").replace(/\s+/g," ").trim();
+  function groupScore(r,g){
+    const want=r.group_type_requested||r.gender||"";
+    const t=norm(g.title), gg=g.group_gender||"";
+    let fit=0, why=[];
+    if(/מעגל שני/.test(want)){
+      const parents=/הורים/.test(want), couples=/זוג/.test(want);
+      if(parents && /אמהות|אימהות|הורים|אבות/.test(t)){ fit+=3; why.push("מעגל שני – הורים"); }
+      else if(couples && /זוג|זוגות|בני זוג|בנות זוג/.test(t)){ fit+=3; why.push("מעגל שני – בני זוג"); }
+      else if(/אמהות|אימהות|הורים|זוג/.test(t)) fit+=1;
+    }else if(want){
+      const w=/גבר/.test(want)?"גברים":/נש|אישה/.test(want)?"נשים":"";
+      if(w && gg===w){ fit+=3; why.push(w); }
+      else if(gg==="מעורבת" && (r.mixed_ok || !w)){ fit+=2; why.push("מעורבת"); }
+      else if(w && gg && gg!==w && gg!=="מעורבת") fit-=4;
+      if(/אמהות|אימהות|הורים|זוג/.test(t)) fit-=2;
+    }
+    const areas=[].concat(r.regions||[], r.city?[r.city]:[]).join(" ");
+    const place=norm((g.city||"")+" "+g.title);
+    const words=norm(areas).split(" ").filter(x=>x.length>2 && !["והסביבה","הסביבה","אזור"].includes(x));
+    if(words.some(x=>place.includes(x))){ fit+=2; why.push("אזור"); }
+    return {fit, why};
+  }
+  async function openAssign(r){
+    assignRef=r;
+    const p=r.persons||{};
+    $("assignWho").textContent=((p.first_name||"")+" "+(p.last_name||"")).trim()+" · ביקש/ה: "+(r.group_type_requested||r.gender||"לא צוין")+((r.regions||[]).length||r.city?" · "+[].concat(r.regions||[], r.city?[r.city]:[]).join(", "):"");
+    $("assignAll").checked=false;
+    $("assignList").innerHTML='<p style="font-size:14px">טוען קבוצות…</p>';
+    $("assignOverlay").classList.remove("hidden");
+    try{
+      const st=encodeURIComponent("(\"קיימת\",\"בהקמה\")");
+      assignGroups=await api("/activities?type=eq."+encodeURIComponent("קבוצת תמיכה")+"&status=in."+st+"&select=id,title,city,group_gender,day_of_week,time_of_day,status,activity_members(person_id)&order=title.asc");
+      renderAssign();
+    }catch(e){ $("assignList").innerHTML='<p style="font-size:14px">טעינת הקבוצות נכשלה: '+esc(e.message.slice(0,150))+'</p>'; }
+  }
+  function renderAssign(){
+    const r=assignRef, pid=(r.persons||{}).id;
+    let rows=assignGroups.map(g=>Object.assign({g},groupScore(r,g)));
+    rows.sort((a,b)=>b.fit-a.fit || (a.g.status==="בהקמה"?-1:1));
+    const showAll=$("assignAll").checked;
+    const good=rows.filter(x=>x.fit>=3);
+    if(!showAll && good.length) rows=good;
+    $("assignList").innerHTML=(!showAll && !good.length?'<p style="font-size:13px;color:var(--ink-soft);margin:0 0 4px">לא נמצאה קבוצה שמתאימה בדיוק – מוצגות כל הקבוצות הפעילות.</p>':"")+
+      rows.map(x=>{
+        const g=x.g, n=(g.activity_members||[]).length, inIt=(g.activity_members||[]).some(m=>m.person_id===pid);
+        const meta=[g.group_gender, g.city, g.day_of_week?("ימי "+g.day_of_week):"", g.time_of_day, n+" משתתפים"].filter(Boolean).join(" · ");
+        return '<button type="button" class="btn-line" data-assign="'+g.id+'" '+(inIt?'disabled':'')+' style="width:100%;text-align:right;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center">'+
+          '<span><b>'+esc(g.title)+'</b><br><span style="font-size:13px;color:var(--ink-soft)">'+esc(meta)+'</span></span>'+
+          '<span style="font-size:12px;white-space:nowrap">'+(inIt?'כבר בקבוצה':(g.status==="בהקמה"?'בהקמה':'פעילה'))+(x.why.length&&!inIt?'<br><span style="color:#256B33">✓ '+esc(x.why.join(", "))+'</span>':'')+'</span></button>';
+      }).join("");
+    $("assignList").querySelectorAll("[data-assign]").forEach(b=>b.onclick=async ()=>{
+      b.disabled=true;
+      try{
+        await api("/activity_members?on_conflict=activity_id,person_id",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates"},body:JSON.stringify({activity_id:b.dataset.assign, person_id:pid})});
+        const g=assignGroups.find(x=>x.id===b.dataset.assign);
+        $("assignOverlay").classList.add("hidden");
+        alert("שובץ/ה לקבוצה \""+(g?g.title:"")+"\"");
+      }catch(e){ b.disabled=false; alert("השיבוץ נכשל: "+e.message.slice(0,150)); }
+    });
+  }
+  $("assignAll").onchange=renderAssign;
+  $("assignClose").onclick=$("assignLater").onclick=()=>$("assignOverlay").classList.add("hidden");
+  $("assignOverlay").addEventListener("click",e=>{ if(e.target.id==="assignOverlay") $("assignOverlay").classList.add("hidden"); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("assignOverlay").classList.add("hidden"); });
+
   $("bulkAddExistingBtn").onclick=async ()=>{
     $("bulkNewCard").classList.add("hidden");
     $("bulkExistingCard").classList.remove("hidden");
@@ -951,12 +1035,7 @@
         try{
           await api("/referrals?id=eq."+r.id,{method:"PATCH",body:JSON.stringify({status:sel.value})});
           renderDash();
-          if(sel.value==="בשיבוץ לקבוצה" && r.persons && r.persons.id){
-            selected.clear();
-            selected.set(r.id, r.persons.id);
-            updateBulkBar();
-            $("bulkAddExistingBtn").click();
-          }
+          if(sel.value==="בשיבוץ לקבוצה" && r.persons && r.persons.id) openAssign(r);
         }
         catch(e){ r.status=prev; renderDash(); alert("עדכון הסטטוס נכשל: "+e.message.slice(0,150)); }
       };
