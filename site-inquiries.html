@@ -273,6 +273,14 @@
     try{
       await api("/site_stories?id=eq."+id,{method:"PATCH",body:JSON.stringify(body)});
       Object.assign(STORIES.find(x=>x.id===id),body); renderStories();
+      // Say so: the card looks the same after saving, and the site picks it up at the next sync.
+      const again=document.querySelector('.inq-card[data-id="'+id+'"]');
+      if(again && status==="אושר"){
+        const m=document.createElement("p");
+        m.style.cssText="margin:10px 0 0;font-size:14px;color:#256B33;font-weight:700";
+        m.textContent="✓ נשמר. באתר זה יתעדכן תוך שעה לכל היותר (או מיד, בכפתור \"סנכרון עכשיו\" בוורדפרס).";
+        again.appendChild(m); setTimeout(()=>m.remove(),9000);
+      }
     }catch(err){ alert("השמירה נכשלה: "+(err.message||"").slice(0,150)); b.disabled=false; }
   });
 
