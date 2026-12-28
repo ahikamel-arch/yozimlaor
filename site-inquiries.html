@@ -123,7 +123,7 @@
       <div class="field"><label>שם *</label><input id="tr_name"></div>
       <div class="row2">
         <div class="field"><label>טלפון</label><input id="tr_phone" dir="ltr" inputmode="tel"></div>
-        <div class="field"><label>מייל</label><input id="tr_email" dir="ltr" inputmode="email"></div>
+        <div class="field"><label>מייל *</label><input id="tr_email" dir="ltr" inputmode="email"></div>
       </div>
       <div class="row2">
         <div class="field"><label>מין</label><select id="tr_gender"><option value="">לא צוין</option><option>אישה</option><option>גבר</option><option>אחר / מעדיפ.ה לא לציין</option></select></div>
@@ -351,6 +351,7 @@
   function openToRef(r){
     if(!r) return; trRow=r;
     $("tr_name").value=r.name||""; $("tr_phone").value=r.phone||""; $("tr_email").value=r.email||"";
+    $("tr_email").placeholder=r.email?"":"לא השאירה מייל באתר – לבקש בשיחה";
     $("tr_gender").value=""; $("tr_birth").value=""; $("tr_region").value=""; $("tr_consent").checked=false;
     const topic=(r.topic||"").trim();
     $("tr_interests").innerHTML=TR_INTERESTS.map((v,i)=>'<label style="display:flex;gap:5px;align-items:center"><input type="checkbox" value="'+esc(v)+'" style="width:auto"'+(v===topic?' checked':'')+'> '+esc(v)+'</label>').join("");
@@ -363,7 +364,9 @@
     const err=m=>{ $("tr_err").textContent=m; $("tr_err").style.display="block"; };
     const name=$("tr_name").value.trim();
     if(!name) return err("נא למלא שם (אפשר גם כינוי).");
-    if(!$("tr_phone").value.trim() && !$("tr_email").value.trim()) return err("צריך לפחות טלפון או מייל.");
+    const em=$("tr_email").value.trim();
+    if(!em) return err("נא למלא מייל – דרכו נשלח לה/לו עדכונים וחומרים. אם אין לה/לו מייל בטופס, אפשר לבקש בשיחה.");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return err("כתובת המייל לא נראית תקינה.");
     if(!$("tr_consent").checked) return err("צריך לסמן שהיא/הוא הסכימו לשמירת הפרטים.");
     const ints=Array.from($("tr_interests").querySelectorAll("input:checked")).map(i=>i.value);
     this.disabled=true; this.textContent="שומר…";
