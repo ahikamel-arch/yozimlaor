@@ -113,6 +113,30 @@
     </div>
     <div id="storiesArea"><p class="loading">טוען…</p></div>
   </section>
+  <div id="toRefOverlay" class="hidden" style="position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:5vh 12px;overflow:auto">
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="toRefTitle" style="width:min(620px,100%);margin:0">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px">
+        <h3 id="toRefTitle" style="margin:0;font-size:19px">העברה לרשימת הפניות</h3>
+        <button class="btn-ghost" id="toRefClose" style="font-size:14px">סגירה</button>
+      </div>
+      <p class="inq-meta" style="margin:0 0 14px">משלימים את מה ששמעת בשיחה. הפנייה תיכנס ל״תור המיון״ בעמוד הפניות, ושם מאשרים אותה כרגיל.</p>
+      <div class="field"><label>שם *</label><input id="tr_name"></div>
+      <div class="row2">
+        <div class="field"><label>טלפון</label><input id="tr_phone" dir="ltr" inputmode="tel"></div>
+        <div class="field"><label>מייל</label><input id="tr_email" dir="ltr" inputmode="email"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>מין</label><select id="tr_gender"><option value="">לא צוין</option><option>אישה</option><option>גבר</option><option>אחר / מעדיפ.ה לא לציין</option></select></div>
+        <div class="field"><label>שנת לידה</label><select id="tr_birth"><option value="">לא צוין</option></select></div>
+      </div>
+      <div class="field"><label>אזור מגורים</label><input id="tr_region" placeholder="למשל: מודיעין, או ירושלים והסביבה"></div>
+      <div class="field"><label>מתעניינ/ת ב…</label><div id="tr_interests" style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px"></div></div>
+      <div class="field"><label>מה עלה בשיחה</label><textarea id="tr_notes" rows="5"></textarea></div>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:4px 0 14px"><input type="checkbox" id="tr_consent" style="width:auto;margin-top:3px"> <span>היא/הוא הסכימו בשיחה שנשמור את הפרטים במערכת לצורך הטיפול בפנייה</span></label>
+      <p id="tr_err" style="display:none;color:#A34430;font-size:14px;margin:0 0 10px"></p>
+      <button class="btn" id="tr_save">העברה לרשימת הפניות</button>
+    </div>
+  </div>
 </main>
 <script src="shared/core.js"></script>
 <script>
@@ -183,6 +207,7 @@
         '<div class="inq-actions">'+
           '<select data-act="status">'+STATUSES.map(s=>'<option'+(s===r.status?' selected':'')+'>'+s+'</option>').join("")+'</select>'+
           (r.handled_by?'<span class="inq-meta">מטפל/ת: '+esc(r.handled_by)+'</span>':'')+
+          '<button class="btn-ghost" data-act="toRef">➜ לרשימת הפניות</button>'+
           '<button class="btn-ghost" data-act="notes">📝 הערות'+(r.staff_notes?' (יש)':'')+'</button>'+
           '<button class="del" data-act="del" title="מחיקה">🗑</button>'+
         '</div>'+
@@ -301,6 +326,7 @@
   $("listArea").addEventListener("click", async e=>{
     const b=e.target.closest("[data-act]"); if(!b || b.tagName==="SELECT") return;
     const card=b.closest(".inq-card"), id=card.dataset.id;
+    if(b.dataset.act==="toRef"){ openToRef(ROWS.find(x=>x.id===id)); }
     if(b.dataset.act==="notes"){ card.querySelector("[data-notes]").classList.toggle("hidden"); }
     if(b.dataset.act==="saveNotes"){
       b.disabled=true;
@@ -314,6 +340,47 @@
     }
   });
   ["fSearch","fStatus","fTopic"].forEach(id=>$(id).addEventListener("input",render));
+
+  // ═══ פנייה מהאתר → תור המיון בעמוד הפניות (אחרי שיחה) ═══
+  const TR_INTERESTS=["קבוצה","קבוצה לבני משפחה","מפגשי קהילה","הרשת החברתית – עבודה על הצעדים","קורס מנחים","קורס הכשרת מרצים","השתתפות בכנס השנתי","השתתפות בפודקאסט","התנדבות בעמותה","הצטרפות לרשימת תפוצה","עוד לא יודע/ת, רוצה לשמוע"];
+  (function(){
+    const sel=$("tr_birth"), y0=new Date().getFullYear();
+    for(let y=y0-14;y>=y0-100;y--){ const o=document.createElement("option"); o.value=y; o.textContent=y; sel.appendChild(o); }
+  })();
+  let trRow=null;
+  function openToRef(r){
+    if(!r) return; trRow=r;
+    $("tr_name").value=r.name||""; $("tr_phone").value=r.phone||""; $("tr_email").value=r.email||"";
+    $("tr_gender").value=""; $("tr_birth").value=""; $("tr_region").value=""; $("tr_consent").checked=false;
+    const topic=(r.topic||"").trim();
+    $("tr_interests").innerHTML=TR_INTERESTS.map((v,i)=>'<label style="display:flex;gap:5px;align-items:center"><input type="checkbox" value="'+esc(v)+'" style="width:auto"'+(v===topic?' checked':'')+'> '+esc(v)+'</label>').join("");
+    $("tr_notes").value=(r.message?"מה שכתבה באתר"+(topic?" ("+topic+")":"")+":\n"+r.message+"\n\n":"")+(r.staff_notes?r.staff_notes+"\n\n":"")+"מהשיחה: ";
+    $("tr_err").style.display="none"; $("tr_save").disabled=false; $("tr_save").textContent="העברה לרשימת הפניות";
+    $("toRefOverlay").classList.remove("hidden");
+  }
+  $("toRefClose").onclick=()=>$("toRefOverlay").classList.add("hidden");
+  $("tr_save").onclick=async function(){
+    const err=m=>{ $("tr_err").textContent=m; $("tr_err").style.display="block"; };
+    const name=$("tr_name").value.trim();
+    if(!name) return err("נא למלא שם (אפשר גם כינוי).");
+    if(!$("tr_phone").value.trim() && !$("tr_email").value.trim()) return err("צריך לפחות טלפון או מייל.");
+    if(!$("tr_consent").checked) return err("צריך לסמן שהיא/הוא הסכימו לשמירת הפרטים.");
+    const ints=Array.from($("tr_interests").querySelectorAll("input:checked")).map(i=>i.value);
+    this.disabled=true; this.textContent="שומר…";
+    try{
+      await api("/intake_submissions",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({
+        first_name:name, last_name:"", phone:$("tr_phone").value.trim()||null, email:$("tr_email").value.trim()||null,
+        gender:$("tr_gender").value||null, birth_year:$("tr_birth").value?parseInt($("tr_birth").value,10):null,
+        regions:$("tr_region").value.trim()?[$("tr_region").value.trim()]:null,
+        interests:ints.length?ints:null, notes:$("tr_notes").value.trim()||null,
+        consent_given:true, source:"site_inquiry"
+      })});
+      const note="הועבר/ה לרשימת הפניות"+(myName?" ע״י "+myName:"")+", "+new Date().toLocaleDateString("he-IL");
+      await patch(trRow.id,{status:"טופלה", handled_by:trRow.handled_by||myName||null, staff_notes:(trRow.staff_notes?trRow.staff_notes+"\n":"")+note});
+      $("toRefOverlay").classList.add("hidden"); render();
+      if(confirm("✓ הפנייה נכנסה ל״תור המיון״ בעמוד הפניות.\nלעבור לשם עכשיו כדי לאשר אותה?")) location.href="referrals.html";
+    }catch(e){ err("השמירה נכשלה: "+(e.message||"").slice(0,150)); this.disabled=false; this.textContent="העברה לרשימת הפניות"; }
+  };
   $("refreshBtn").onclick=load;
 
   $("loginBtn").onclick=async function(){

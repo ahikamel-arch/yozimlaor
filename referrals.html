@@ -456,6 +456,7 @@
         '<div class="q-top"><div>'+
           '<p class="q-name">'+esc(q.first_name)+' '+esc(q.last_name||"")+
             (q.source==="historical_import"?' <span class="badge" style="background:#EEEEEE;color:#777;font-size:11px">🕰 ארכיון היסטורי</span>':'')+
+            (q.source==="site_inquiry"?' <span class="badge" style="background:#e4e9fb;color:#333;font-size:11px">📞 מפנייה באתר, אחרי שיחה</span>':'')+
           '</p>'+
           '<p class="q-meta">התקבל '+fmtDT(q.submitted_at)+'</p></div></div>'+
         '<div class="q-facts">'+
