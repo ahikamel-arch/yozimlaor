@@ -72,6 +72,16 @@ const YL = (function(){
   }
 
   // ═══ קריאות ל-PostgREST (טבלאות סופאבייס) ═══
+  // After a change that the website shows (stories, articles, podcast, activities): ask the site to sync now
+  // instead of waiting for its hourly run. Carries no data; a few seconds' pause groups several saves together.
+  let _pingTimer=null;
+  function pingSite(){
+    clearTimeout(_pingTimer);
+    _pingTimer=setTimeout(function(){
+      fetch("https://www.yozimlaor.org.il/wp-json/yl/v1/sync",{method:"POST",mode:"no-cors",keepalive:true}).catch(function(){});
+    },4000);
+  }
+
   async function api(path,opts,_retried){
     opts=opts||{};
     const headers=Object.assign({
@@ -85,6 +95,7 @@ const YL = (function(){
       if(ok) return api(path,opts,true);
     }
     if(!res.ok){ const t=await res.text(); throw new Error(t.slice(0,300)); }
+    if((opts.method||"GET")!=="GET" && /^\/(site_stories|content_items|activities)\b/.test(path)) pingSite();
     const text = await res.text();
     if(!text) return null;
     try{ return JSON.parse(text); }
